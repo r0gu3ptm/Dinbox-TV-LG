@@ -2,8 +2,9 @@
 // Never log URLs, account data or response bodies.
 window.Dinbox = (function () {
   const origin='https://portal.dinbox.tv';
-  function fault(step, detail) {
-    const error=new Error(step+' · '+detail);
+  function fault(step, detail, code) {
+    const error=new Error(step+' · '+(code===undefined?detail:detail.replace('{0}',code)));
+    error.localized=()=>GuideLanguage.t(step)+' · '+GuideLanguage.t(detail,code);
     error.display=true; error.step=step;
     return error;
   }
@@ -52,7 +53,7 @@ window.Dinbox = (function () {
     }catch(_){throw fault(step,'Unexpected response from Dinbox');}
     const code=field(root,'error');
     if(code&&!/^(0|false)$/i.test(code)){
-      const e=fault(step,/^-?\d{1,6}$/.test(code)?'Dinbox error '+code:'Dinbox declined the request');
+      const e=fault(step,/^-?\d{1,6}$/.test(code)?'Dinbox error {0}':'Dinbox declined the request',code);
       e.code=code;throw e;
     }
     return root;

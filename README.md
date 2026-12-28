@@ -1,12 +1,20 @@
-# Dinbox Guide for LG webOS  ·  1.0.0
+# Dinbox Guide for LG webOS  ·  1.1.0
 
 **[Install in English](INSTALL-EN.md) · [Instalare în română](INSTALL-RO.md) · [Download the latest IPK](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest)**
 
 An independent app for Dinbox subscribers with an LG webOS TV. Browse your channels, watch live TV, pause, rewind and replay available recordings using your remote. Requires a subscription and LG Developer Mode. The package ID is `uk.co.mihaipopa.app.dinboxguide`.
 
+## English / Română
+
+Choose **English** or **Română** at the top of sign-in or the guide. Press **Up** from the subscriber number or channel search field, then **Left** for English or **Right** for Romanian. **OK** toggles the language and **Down** returns to the screen. The app uses Romanian when the TV reports Romanian on first use and English otherwise. Your selection stays on this TV after restart and sign-out. Channel names, programme titles and audio come from Dinbox.
+
+Alege **English** sau **Română** în partea de sus a ecranului de autentificare sau a ghidului TV. Apasă **Sus** din câmpul pentru numărul de abonat sau din cel de căutare, apoi **Stânga** pentru engleză sau **Dreapta** pentru română. Cu **OK** schimbi limba, iar cu **Jos** revii la ecranul anterior. Televizorul păstrează limba aleasă și după repornire sau deconectare. Denumirile canalelor, titlurile emisiunilor și sunetul provin de la Dinbox.
+
+## Updates and compatibility
+
 The app checks this repository for stable releases when the guide opens and periodically while the guide is visible. Choose **Updates** to check manually. **Later** hides the reminder for this run. **Skip this version** hides that version’s reminder on this TV. The optional PC updater works independently and installs the latest stable version while the app is closed. Stop its watch mode to postpone installation. The TV sends no Dinbox details to GitHub.
 
-Tested on an LG 43LQ60006LA running webOS 7.6. The guide loaded 354 subscribed channels and restored a valid session after a restart. Digi 24 HD played through multiple recording extensions. **4K playback remains unverified on a UHD TV.** On the Full HD test set both Eurosport 4K and Prima 4K timed out over HTTPS and HTTP. A separate HEVC decoder test played 1080p and failed at 2160p. [LG video specifications](https://webostv.developer.lge.com/develop/specifications/video-audio-220).
+Version 1.1.0 was tested offline with simulated accounts and recordings. Earlier builds were tested on an LG 43LQ60006LA running webOS 7.6. The guide loaded 354 subscribed channels and restored a valid session after a restart. Digi 24 HD played through multiple recording extensions. **4K playback remains unverified on a UHD TV.** On the Full HD test set both Eurosport 4K and Prima 4K timed out over HTTPS and HTTP. A separate HEVC decoder test played 1080p and failed at 2160p. [LG video specifications](https://webostv.developer.lge.com/develop/specifications/video-audio-220).
 
 ## Use the guide
 

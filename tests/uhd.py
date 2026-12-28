@@ -76,11 +76,21 @@ with sync_playwright() as pw:
     assert p.inner_text('#updateButton')=='Updates'
     print('PASS update badge, skip, next release and later')
     assert len(logins)==1
+    p.click('#language [lang=ro]')
+    assert p.inner_text('#updateButton')=='Actualizări'
+    p.reload();p.wait_for_selector('#guide')
+    assert p.get_attribute('html','lang')=='ro' and len(logins)==1
+    p.click('#updateButton');p.wait_for_selector('#skip')
+    assert 'este disponibilă' in p.inner_text('#updateTitle')
+    assert p.inner_text('#skip')=='Omite această versiune'
+    p.keyboard.press('Escape')
     def select(i,mode):
         p.locator('.channel').nth(i-1).click()
         p.wait_for_selector('#live[data-mode="'+mode+'"]')
     def back():p.keyboard.press('Escape')
     select(1,'consent')
+    assert p.inner_text('#httpTitle')=='Încerci redarea fără criptare?'
+    assert 'Aceeași emisiune' in p.inner_text('#consentHD')
     assert 'Eurosport 1 HD' in p.inner_text('#consentHD')
     assert p.evaluate('document.activeElement.id')=='declineHttp'
     p.keyboard.press('Enter')
@@ -102,6 +112,9 @@ with sync_playwright() as pw:
     assert 'Eurosport 1 HD' in p.inner_text('#channelName') and p.evaluate('sources.at(-1)').startswith('https://media.example.test/8.')
     back()
     expired=True;p.reload();p.wait_for_selector('#account')
+    assert 'Sesiunea salvată' in p.inner_text('#error')
+    p.click('#language [lang=en]')
+    assert 'Dinbox declined' in p.inner_text('#error')
     assert not p.evaluate('localStorage.guideSessionV1') and len(logins)==1
     expired=False;login();p.click('#out');p.wait_for_selector('#account')
     p.reload();p.wait_for_selector('#account')

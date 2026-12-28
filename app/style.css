@@ -99,3 +99,17 @@ footer{border-top:1px solid #334053;position:absolute;bottom:0;width:1748px;heig
 #releasePath{color:#9eead5;font-size:26px;margin-bottom:40px}
 #skip{margin-left:22px}
 #updateButton.upgrade,#updates button:focus{background:#ff8954;color:#101622}
+#language{margin-left:44px;padding:5px;height:61px;display:flex;align-items:center;border-radius:15px;font-size:23px;color:#bfcbdd}
+#language span{padding:10px 17px;border-radius:10px}
+html[lang=en] #language [lang=en],html[lang=ro] #language [lang=ro]{background:#ff8954;color:#101622}
+#language:hover{border-color:#ff8954}
+#hint,#browseHint{white-space:pre}
+#privacy{max-width:1290px}
+#bar input,#bar button{flex-shrink:0}
+#bar>div{min-width:0;padding-right:18px}
+#counts{line-height:1.2}
+#bar:lang(ro) input{width:285px}
+#bar:lang(ro) button{padding:0 19px;margin-left:14px}
+#permission:lang(ro) button{padding:0 20px}
+.record:lang(ro){grid-template-columns:255px minmax(0,1fr) 178px}
+.record:lang(ro) strong{white-space:nowrap}

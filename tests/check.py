@@ -10,7 +10,8 @@ subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i','testsrc2=size=640x
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=r'C:\Program Files\Google\Chrome\Application\chrome.exe',headless=True)
     for isxml in [True,False]:
-        page=b.new_page(viewport={'width':1920,'height':1080},device_scale_factor=0.5)
+        locale='en-GB' if isxml else 'ro-RO'
+        page=b.new_page(viewport={'width':1920,'height':1080},device_scale_factor=0.5,locale=locale)
         errors=[]; requests=[]; recordings=[]
         page.on('pageerror',lambda e: errors.append(str(e)[:120]))
         testpw='fake_test_value'
@@ -60,12 +61,37 @@ with sync_playwright() as pw:
         page.goto((root/'app/index.html').as_uri())
         page.wait_for_timeout(350)
         if errors or not page.locator('#account').is_visible():raise ValueError((errors,page.locator('#error').text_content(),requests))
+        assert page.get_attribute('html','lang')==locale[:2]
+        if not isxml:
+            assert page.inner_text('h1')=='Bine ai revenit!'
+            page.click('#login')
+            assert 'Introdu numărul' in page.inner_text('#error')
+            page.fill('#account','111')
+            page.keyboard.press('ArrowUp')
+            assert page.evaluate("document.activeElement.id")=='language'
+            page.keyboard.press('Enter')
+            assert page.inner_text('h1')=='Welcome back.' and 'Enter your' in page.inner_text('#error')
+            page.keyboard.press('ArrowRight')
+            page.keyboard.press('ArrowDown')
+            assert page.input_value('#account')=='111' and page.inner_text('h1')=='Bine ai revenit!'
+            page.reload();page.wait_for_selector('#account')
         page.screenshot(path=str(root/'tools/welcome.png'),scale='device')
         page.fill('#account','111');page.keyboard.press('Enter');page.keyboard.type(testpw);page.keyboard.press('Enter')
         page.wait_for_timeout(570)
         if not page.locator('#guide').is_visible():raise ValueError((page.locator('#error').text_content(),requests,errors))
         assert page.locator('#counts').get_attribute('data-subscribed')=='354'
         assert page.locator('#counts').get_attribute('data-epg')=='353',page.locator('#counts').inner_text()
+        if not isxml:
+            assert '354 de canale' in page.inner_text('#counts')
+            assert page.inner_text('#refresh')=='Reîncarcă'
+            assert page.inner_text('#out')=='Deconectare'
+            assert page.inner_text('#updateButton')=='Actualizări'
+            page.keyboard.press('ArrowUp');page.keyboard.press('ArrowUp')
+            assert page.evaluate('document.activeElement.id')=='language'
+            page.keyboard.press('ArrowLeft')
+            assert page.inner_text('#refresh')=='Refresh'
+            page.keyboard.press('Enter');page.keyboard.press('ArrowDown');page.keyboard.press('ArrowDown')
+            assert 'PRO TV HD' in page.locator(':focus').inner_text()
         page.screenshot(path=str(root/'tools/guide.png'),scale='device')
         assert page.locator('.channel').count()==7
         page.keyboard.press('ArrowRight')
@@ -74,12 +100,18 @@ with sync_playwright() as pw:
         assert page.locator('#detail').is_visible()
         page.keyboard.press('Escape')
         page.fill('#search','digi')
+        if not isxml:
+            page.click('#language [lang=en]');page.click('#language [lang=ro]');page.click('#language [lang=ro]')
+            assert page.get_attribute('html','lang')=='ro'
+            assert page.input_value('#search')=='digi' and requests.count('login')==1
+            page.focus('#search')
         assert page.locator('.channel').count()==1
         page.keyboard.press('ArrowDown')
         assert 'Digi 24 HD' in page.locator(':focus').inner_text()
         page.keyboard.press('Enter')
         page.locator('#again').wait_for(timeout=4000)
         assert '403' in page.locator('#message').inner_text()
+        if not isxml:assert page.inner_text('#message')=='TV în direct · Eroare Dinbox 403'
         page.keyboard.press('Enter')
         def wait_video():
             for _ in range(50):
@@ -89,6 +121,10 @@ with sync_playwright() as pw:
         wait_video()
         assert page.locator('#stream').bounding_box()==dict(x=0,y=0,width=1920,height=1080)
         assert page.locator('#channelName').inner_text().endswith('Digi 24 HD')
+        if not isxml:
+            assert page.inner_text('#kind')=='ÎN DIRECT'
+            assert page.inner_text('#toggle')=='Pauză'
+            assert page.inner_text('#nowTitle')=='Morning edition'
         page.keyboard.press('Enter')
         assert not page.locator('#overlay').is_visible()
         page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:461}))")
@@ -102,6 +138,7 @@ with sync_playwright() as pw:
         def seconds():return page.locator('#stream').evaluate('v=>v.currentTime')
         press(19)
         wait_mode('paused')
+        if not isxml:assert page.inner_text('#toggle')=='Reia'
         frozen=seconds()
         page.wait_for_timeout(500)
         assert seconds()==frozen and len(recordings)==1 and recordings[-1]['tv_pause']==['1']
@@ -123,6 +160,9 @@ with sync_playwright() as pw:
         press(404)
         page.locator('button.record').last.wait_for(timeout=3000)
         assert page.locator('.record').count()==21
+        if not isxml:
+            assert '21 de înregistrări' in page.inner_text('#archiveInfo')
+            assert page.inner_text('.record .on')=='De la început'
         page.keyboard.press('ArrowUp')
         page.screenshot(path=str(root/'tools/archive.png'),scale='device')
         page.keyboard.press('Enter')
@@ -141,7 +181,8 @@ with sync_playwright() as pw:
         print('OK full screen, playback, retry, Back, filter & focus restoration, PIN lock')
         page.click('#out');page.wait_for_timeout(180)
         assert not page.locator('#pass').input_value()
-        assert page.evaluate('Object.keys(localStorage).join()')=='guideDevice'
+        assert set(page.evaluate('Object.keys(localStorage)'))==({'guideDevice'} if isxml else {'guideDevice','guideLanguage'})
+        if not isxml:assert page.inner_text('h1')=='Bine ai revenit!'
         assert not errors,errors
         print('OK', 'XML' if isxml else 'JSON','354 visible, 353 with EPG, remote controls, search, sign-out, storage')
         page.close()

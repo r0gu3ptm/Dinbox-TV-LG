@@ -2,7 +2,9 @@
 
 [English](INSTALL-EN.md) · [Descarcă fișierele](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest)
 
-Ai nevoie de un televizor LG cu **webOS**, un calculator conectat la aceeași rețea de acasă, un cont LG Developer și un abonament Dinbox activ. Rezervă aproximativ 15 minute pentru prima instalare. Televizorul va reporni o dată. Meniurile aplicației sunt în engleză.
+Ai nevoie de un televizor LG cu **webOS**, un calculator conectat la aceeași rețea de acasă, un cont LG Developer și un abonament Dinbox activ. Rezervă aproximativ 15 minute pentru prima instalare. Televizorul va reporni o dată.
+
+**Cum alegi limba în Dinbox Guide.** Pe ecranul de autentificare sau în ghid, selectează **English** sau **Română** în partea de sus. Cu telecomanda, apasă **Sus** din câmpul pentru numărul de abonat sau din cel de căutare. Apasă **Dreapta** pentru română sau **Stânga** pentru engleză, apoi **Jos** pentru a reveni. Dacă ești pe primul canal, apasă **Sus** de două ori pentru a ajunge la selectorul de limbă. Televizorul păstrează alegerea ta. Titlurile emisiunilor și sunetul rămân cele oferite de Dinbox.
 
 ## 1. Descarcă două fișiere pe calculator
 
@@ -21,10 +23,10 @@ Ai nevoie de un televizor LG cu **webOS**, un calculator conectat la aceeași re
 1. Deschide **webOS Dev Manager** pe calculator. Alege **Add device** sau apasă **+**, apoi selectează conexiunea prin **Developer Mode**.
 2. Scrie **lg-tv** la nume. Introdu adresa IP a televizorului și codul **Passphrase** exact cum apare pe ecran. Respectă literele mari și mici. Dacă ți se cer portul și utilizatorul, folosește **9922** și **prisoner**. Păstrează codul confidențial.
 3. Salvează și conectează-te. Când apare lista de aplicații a televizorului, intră la **Apps**, apasă **Install** și alege fișierul **.ipk** din **Descărcări**. Așteaptă finalizarea instalării.
-4. Pe televizor apasă **Home**, deschide **Dinbox Guide** și așteaptă mesajul **Connected to Dinbox**. Introdu pe televizor numărul de abonat și parola Dinbox. Apasă **Sign in**. O instalare nouă poate ocupa un loc în lista de dispozitive a abonamentului.
+4. Pe televizor apasă **Home**, deschide **Dinbox Guide** și așteaptă mesajul **Conectat la Dinbox**. Introdu pe televizor numărul de abonat și parola Dinbox. Apasă **Autentificare**. O instalare nouă poate ocupa un loc în lista de dispozitive a abonamentului.
 5. Când apare ghidul TV, alege un canal și apasă **OK**. Cu **Back** revii la ghid. Săgeata **Jos** pune pauză sau reia redarea, săgeata **Stânga** derulează înapoi 30 de secunde, iar butonul **Roșu** te readuce la transmisia în direct, acolo unde funcția este disponibilă. După conectare poți opri **Key Server**. Lasă **Dev Mode Status** activat.
 
-Televizorul păstrează sesiunea criptată până la expirare. Oricine folosește televizorul poate accesa sesiunea activă. Apasă **Sign out** pentru a o șterge. Aplicația nu îți salvează parola.
+Televizorul păstrează sesiunea criptată până la expirare. Oricine folosește televizorul poate accesa sesiunea activă. Apasă **Deconectare** pentru a o șterge. Aplicația nu îți salvează parola.
 
 ## 4. Cum păstrezi aplicația instalată
 
@@ -32,7 +34,7 @@ Deschide periodic **Developer Mode** și apasă **Extend** înainte ca timpul r�
 
 ## 5. Cum actualizezi aplicația
 
-**Varianta simplă.** Apasă **Updates** deasupra ghidului TV. Când apare o versiune nouă, închide aplicația și instalează noul fișier **.ipk** peste cel existent, urmând pasul 3. Nu dezinstala versiunea veche. **Later** ascunde notificarea până la repornirea aplicației. **Skip this version** ascunde notificarea doar pentru versiunea respectivă.
+**Varianta simplă.** Apasă **Actualizări** deasupra ghidului TV. Când apare o versiune nouă, închide aplicația și instalează noul fișier **.ipk** peste cel existent, urmând pasul 3. Nu dezinstala versiunea veche. **Mai târziu** ascunde notificarea până la repornirea aplicației. **Omite această versiune** ascunde notificarea doar pentru versiunea respectivă.
 
 **Instalare automată de pe un calculator cu Windows, opțională.** Pentru instalarea pachetelor în modul pentru dezvoltatori, LG folosește un calculator asociat televizorului. Pentru actualizări automate, trebuie să asociezi televizorul o singură dată și prin instrumentele LG de mai jos, chiar dacă webOS Dev Manager funcționează deja.
 
@@ -52,7 +54,7 @@ Deschide periodic **Developer Mode** și apasă **Extend** înainte ca timpul r�
 
 3. Descarcă **DinboxGuide-Updater.zip** din secțiunea [Assets](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest). Apasă clic dreapta pe arhivă, alege **Extragere totală** sau **Extract All** și deschide dosarul rezultat. Păstrează fișierele împreună.
 4. Dă dublu clic pe **Update-LG.cmd**. Apasă **3** doar pentru verificare, **1** pentru o singură actualizare sau **2** pentru actualizări automate. Pe Mac sau Linux, după asocierea prin [LG CLI](https://webostv.developer.lge.com/develop/tools/cli-dev-guide), rulează `node updater.cjs --watch` în dosarul extras.
-5. Pentru actualizări automate, lasă calculatorul pornit, fără să intre în repaus, și fereastra deschisă. Programul verifică imediat, apoi la fiecare șase ore. Dacă televizorul este oprit sau aplicația e deschisă când există o actualizare, încearcă din nou peste zece minute. Verifică suma de control SHA-256 de pe GitHub înainte de instalare. Închide fereastra ca să oprești actualizările automate. **Later** și **Skip** de pe televizor controlează doar notificările.
+5. Pentru actualizări automate, lasă calculatorul pornit, fără să intre în repaus, și fereastra deschisă. Programul verifică imediat, apoi la fiecare șase ore. Dacă televizorul este oprit sau aplicația e deschisă când există o actualizare, încearcă din nou peste zece minute. Verifică suma de control SHA-256 de pe GitHub înainte de instalare. Închide fereastra ca să oprești actualizările automate. **Mai târziu** și **Omite această versiune** de pe televizor controlează doar notificările.
 
 ## Dacă întâmpini probleme
 
@@ -61,7 +63,7 @@ Deschide periodic **Developer Mode** și apasă **Extend** înainte ca timpul r�
 | Calculatorul nu găsește televizorul | Verifică adresa IP și opțiunea Key Server. Conectează ambele dispozitive la aceeași rețea. O rețea Wi-Fi pentru oaspeți poate bloca legătura dintre ele. |
 | Parola este respinsă | În Developer Mode folosește contul LG. În Dinbox Guide folosește datele Dinbox. Verifică dacă ai introdus spații din greșeală. |
 | Actualizarea așteaptă | Închide complet Dinbox Guide. Aplicația poate rămâne în fundal după ce apeși Home. Închide-o din lista aplicațiilor recente sau repornește televizorul. |
-| Canalul 4K nu pornește | Încearcă un canal HD. Dacă alegi **Allow HTTP**, alte persoane din rețea pot vedea linkul temporar și transmisia. Un televizor care nu poate decoda 4K poate avea aceeași problemă și prin HTTP. Dacă apare **Same listing on**, apasă Jos și OK pentru emisiunea corespunzătoare în HD. |
+| Canalul 4K nu pornește | Încearcă un canal HD. Dacă alegi **Permite HTTP pe acest canal**, alte persoane din rețea pot vedea linkul temporar și transmisia. Un televizor care nu poate decoda 4K poate avea aceeași problemă și prin HTTP. Dacă apare **Aceeași emisiune pe**, apasă Jos și OK pentru emisiunea corespunzătoare în HD. |
 | Pauza nu funcționează | Emisiunea curentă trebuie să aibă o înregistrare accesibilă în arhiva Dinbox. |
 
 [Comenzile telecomenzii și confidențialitatea](README.md) · [Instrucțiunile LG](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app)

@@ -2,7 +2,9 @@
 
 [Română](INSTALL-RO.md) · [Download files](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest)
 
-You need an LG **webOS** TV, a computer on the same home network, an LG Developer account and an active Dinbox subscription. Allow about 15 minutes for the first setup. The TV restarts once. The guide is in English.
+You need an LG **webOS** TV, a computer on the same home network, an LG Developer account and an active Dinbox subscription. Allow about 15 minutes for the first setup. The TV restarts once.
+
+**Choose the language in Dinbox Guide.** On the sign-in screen or in the guide, point to **English** or **Română** at the top and click. With the remote, press **Up** from the subscriber number or search field. Press **Left** for English, **Right** for Romanian, then **Down** to return. From the first channel, press **Up** twice to reach the language selector. Your choice is saved on this TV. The original programme titles and audio stay the same.
 
 ## 1. Download two files on the computer
 

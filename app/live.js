@@ -2,6 +2,7 @@
 // Keep one decoder running across archive updates. All positions outside the media
 // element use broadcast timestamps, including selections made during a pause.
 window.LiveTV=function({db,logo,time,returnToGuide}){
+ const {t}=GuideLanguage;
  const $=id=>document.getElementById(id);
  const root=$('live'),overlay=$('overlay'),picture=$('picture');
  let channel=null,video=null,sequence=0,hideTimer,loadTimer,infoTimer,toastTimer,seekTimer;
@@ -39,12 +40,12 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
    const next=channel.shows.find(p=>p.start>now);
    const frozen=hold!==null;
    $('channelName').textContent=channel.num+'   '+channel.name;
-   $('nowTitle').textContent=cur?cur.title:'Live broadcast';
+   $('nowTitle').textContent=cur?cur.title:t('Live broadcast');
    $('airTime').textContent=cur?time(cur.start)+' – '+time(cur.end):'';
    $('later').hidden=!next||recording;
    $('nextTitle').textContent=next?time(next.start)+'   '+next.title:'';
-   $('kind').textContent=frozen?'PAUSED':recording?(cur.end<=now?'ARCHIVE':'REPLAY'):'LIVE';
-   $('toggle').textContent=frozen?'Resume':'Pause';
+   $('kind').textContent=t(frozen?'PAUSED':recording?(cur.end<=now?'ARCHIVE':'REPLAY'):'LIVE');
+   $('toggle').textContent=t(frozen?'Resume':'Pause');
    const ready=['playing','paused'].includes(mode());
    $('toggle').disabled=!ready;
    $('begin').disabled=$('earlier').disabled=!ready;
@@ -54,9 +55,9 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
    if(cur){
      const end=limit(cur);
      $('startMark').textContent=time(cur.start);
-     $('endMark').textContent=cur.end<=now?time(end):'Live';
+     $('endMark').textContent=cur.end<=now?time(end):t('Live');
      $('elapsed').style.width=Math.max(0,Math.min(100,100*(pos-cur.start)/Math.max(1,end-cur.start)))+'%';
-     $('position').textContent=stamp(pos)+(cur.end>now&&(recording||frozen||preview!==null)?'   ·   '+Math.max(0,Math.round(now-pos))+'s behind live':'');
+     $('position').textContent=stamp(pos)+(cur.end>now&&(recording||frozen||preview!==null)?'   ·   '+t('{0}s behind live',Math.max(0,Math.round(now-pos))):'');
    }
    root.dataset.source=recording?'archive':'live';
    root.dataset.position=String(Math.floor(pos));
@@ -71,15 +72,15 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
  function notice(state,text){
    clearTimeout(toastTimer);root.dataset.mode=state;
    $('failedHD').hidden=$('consentHD').hidden=true;
-   $('message').textContent=text;$('notice').hidden=!text;
+   $('message').textContent=t(text);$('notice').hidden=!text;
    $('again').hidden=state!=='failed'&&state!=='blocked';
-   $('again').textContent=state==='blocked'?'Play':'Try again';
+   $('again').textContent=t(state==='blocked'?'Play':'Try again');
    show();
  }
  function offerHD(button){
    const hd=db.matchingHD(channel);
    if(!hd)return;
-   button.textContent='Same listing on '+hd.name+'  →';
+   button.textContent=t('Same listing on {0}  →',hd.name);
    button.hidden=false;
    button.onclick=()=>{
      if(button.hidden)return;
@@ -159,7 +160,7 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
    root.hidden=false;root.focus();
    const icon=logo(c.name);$('liveLogo').hidden=!icon;
    if(icon)$('liveLogo').src='logos/'+icon;
-   notice('connecting',recording?'Opening recording…':'Connecting to '+c.name+'…');
+   notice('connecting',recording?'Opening recording…':t('Connecting to {0}…',c.name));
    try{
      const route=!recording&&!link?await db.live(c):null;
      const url=link||(recording?await db.recording(c,item,base):route.secure);
@@ -249,7 +250,7 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
      if(!recording)findRecording(db.now()).then(p=>{
        if(request===sequence&&!recording&&hold===null){slot=p;refresh();}
      });
-   }catch(e){if(request===sequence)fail(e.display?e.message:'Unable to open this channel.');}
+   }catch(e){if(request===sequence)fail(e.localized?e.localized():'Unable to open this channel.');}
  }
  // Request the recording as soon as live TV pauses. Hold the current picture
  // until Resume so that the TV never has to decode two streams simultaneously.
@@ -267,7 +268,7 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
    }catch(e){
      if(token!==op)return;
      hold=null;prepared=null;play();
-     toast(e.display?e.message:'Pause is unavailable for this programme.');
+     toast(e.localized?e.localized():'Pause is unavailable for this programme.');
    }
  }
  function pause(){

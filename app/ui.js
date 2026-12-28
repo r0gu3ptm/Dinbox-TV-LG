@@ -1,13 +1,14 @@
 'use strict';
 (function(){
  const $=id=>document.getElementById(id), db=Dinbox.client();
+ const {t}=GuideLanguage;
  const make=(tag,cls,text)=>{const x=document.createElement(tag);x.className=cls;if(text!=null)x.textContent=text;return x;};
  const focus=x=>x.focus({preventScroll:true});
  const n2=n=>('0'+n).slice(-2);
  const time=t=>{let d=new Date(t*1000);return n2(d.getHours())+':'+n2(d.getMinutes());};
  function clock(){
   $('clock').textContent=time(db.now());
-  $('date').textContent=new Date(db.now()*1000).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  $('date').textContent=new Date(db.now()*1000).toLocaleDateString(GuideLanguage.locale,{weekday:'short',day:'numeric',month:'short'});
  }
  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  function logo(title){
@@ -39,9 +40,12 @@
    if(c.locked){open(c);return;}
    view='live';$('guide').hidden=true;player.tune(c);
  }
- function state(text,ok){$('state').textContent=text;$('health').className=ok?'ready':'';}
- function err(e){return e.display?e.message:'The request could not be completed';}
- function waiting(text){busy=true;state(text,false);$('form').hidden=$('retry').hidden=true;$('cancel').hidden=false;$('error').textContent=text+'…';focus($('cancel'));}
+ let statusText='',errorText='';
+ function state(text,ok){statusText=text;$('state').textContent=t(text);$('health').className=ok?'ready':'';}
+ function display(value){return typeof value==='function'?value():t(value);}
+ function err(e){return e.localized||'The request could not be completed';}
+ function messageText(value){errorText=value;$('error').textContent=display(value);}
+ function waiting(text){busy=true;state(text,false);$('form').hidden=$('retry').hidden=true;$('cancel').hidden=false;messageText(()=>t(text)+'…');focus($('cancel'));}
  function reset(){
    if(!$('updates').hidden)updates.close();
    player.close(true);
@@ -49,7 +53,7 @@
    epoch++;version++;db.clear();busy=false;view='welcome';stage='';list=[];channels=[];selected=0;current=null;epgNote='';
    $('search').value=$('pass').value=$('account').value='';
    $('detail').hidden=$('guide').hidden=$('cancel').hidden=$('retry').hidden=true;
-   $('rows').textContent=$('shows').textContent=$('error').textContent=$('station').textContent=$('counts').textContent='';
+   messageText('');$('rows').textContent=$('shows').textContent=$('station').textContent=$('counts').textContent='';
    $('welcome').hidden=$('form').hidden=false;state('Signed out',false);focus($('account'));
  }
  async function connect(signedOut=false,message=''){
@@ -62,18 +66,18 @@
      if(run!==epoch)return;
      if(!restoring){
        stage='login';busy=false;$('form').hidden=false;$('cancel').hidden=true;
-       $('error').textContent=message;state('Connected to Dinbox',true);focus($('account'));return;
+       messageText(message);state('Connected to Dinbox',true);focus($('account'));return;
      }
      stage='channels';
     }
     if(start==='login'){
-     const num=$('account').value.trim();if(!/^\d+$/.test(num)||!$('pass').value){$('error').textContent='Enter your subscriber number and password.';focus(!num?$('account'):$('pass'));return;}
+     const num=$('account').value.trim();if(!/^\d+$/.test(num)||!$('pass').value){messageText('Enter your subscriber number and password.');focus(!/^\d+$/.test(num)?$('account'):$('pass'));return;}
      waiting('Signing in');const req=db.login(num,$('pass').value);$('pass').value='';await req;
      if(run!==epoch)return;$('account').value='';stage='channels';savePending=true;
     }
     waiting(restoring?'Restoring your session':'Signed in. Loading your channels');
     const result=await db.load();if(run!==epoch)return;
-    if(!result.channels.length)throw {display:true,message:'Signed in. No visible subscribed channels out of '+result.returned+' returned.'};
+    if(!result.channels.length)throw {localized:()=>t('Signed in. No visible subscribed channels out of {0} returned.',result.returned)};
     if(savePending){
       try{await db.remember();}catch(_){if(run===epoch)storageWarning=true;}
       if(run!==epoch)return;
@@ -88,7 +92,7 @@
       GuideSession.forget();reset();connect(true,'Dinbox declined the saved session. Please sign in again.');return;
     }
     busy=false;state(stage==='channels'?'Signed in':'Connection check',false);
-    $('error').textContent=err(e);$('pass').value='';
+    messageText(err(e));$('pass').value='';
     $('form').hidden=stage!=='login';$('cancel').hidden=stage==='login';$('retry').hidden=stage==='login';
     if(stage==='setup')stage='';
     focus(stage==='login'?$('pass'):$('retry'));
@@ -105,7 +109,7 @@
  function counts(){
    const now=db.now();let shown=0,total=0;
    channels.forEach(c=>{const n=c.shows.filter(p=>p.end>now).length;if(n)shown++;total+=n;});
-   $('counts').textContent=channels.length+' subscribed  ·  '+shown+' with EPG  ·  '+total+' listings'+(epgNote?'  ·  '+epgNote:'');
+   $('counts').textContent=GuideLanguage.summary(channels.length,shown,total)+(epgNote?'  ·  '+display(epgNote):'');
    $('counts').dataset.subscribed=channels.length;$('counts').dataset.epg=shown;$('counts').dataset.listings=total;
  }
  function cell(p,now,empty){
@@ -117,7 +121,7 @@
  }
  function render(move){
    const now=db.now(),from=Math.floor(selected/pageSize)*pageSize;
-   $('rows').textContent='';$('empty').hidden=!!list.length;$('empty').textContent='No matching channels';
+   $('rows').textContent='';$('empty').hidden=!!list.length;$('empty').textContent=t('No matching channels');
    $('page').textContent=list.length?(selected+1)+' / '+list.length:'';
    list.slice(from,from+pageSize).forEach((c,k)=>{
      const row=make('button','row channel');row.dataset.idx=from+k;
@@ -125,7 +129,7 @@
      if(file){const im=make('img','');im.src='logos/'+file;im.alt='';badge.appendChild(im);}else badge.textContent=c.name.slice(0,2);
      name.appendChild(make('small','',c.num));name.appendChild(badge);name.appendChild(make('span','one',c.name));row.appendChild(name);
      const cur=c.shows.find(p=>p.start<=now&&p.end>now),next=c.shows.find(p=>p.start>now);
-     row.appendChild(cell(cur,now,c.locked?'PIN protected':'No listing'));row.appendChild(cell(next,now,'—'));
+     row.appendChild(cell(cur,now,t(c.locked?'PIN protected':'No listing')));row.appendChild(cell(next,now,'—'));
      row.onfocus=()=>{selected=from+k;$('page').textContent=(selected+1)+' / '+list.length;};
      row.onclick=()=>{selected=from+k;watch(c);};$('rows').appendChild(row);
    });counts();
@@ -157,14 +161,14 @@
    $('station').textContent=current.name;
    const shows=$('shows'),now=db.now(),old=shows.scrollTop;
    shows.textContent='';
-   $('archiveInfo').textContent=archiveLoading?'Checking Dinbox recordings…':
-     archiveMessage||records.length+' recordings   ·   Last 7 days   ·   Scroll up for earlier programmes';
+   $('archiveInfo').textContent=archiveLoading?t('Checking Dinbox recordings…'):
+     archiveMessage?display(archiveMessage):GuideLanguage.recordings(records.length);
    records.forEach((p,i)=>{
      const b=make('button','record'),day=new Date(p.start*1000);
-     b.appendChild(make('span','stamp',day.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'   '+time(p.start)));
+     b.appendChild(make('span','stamp',day.toLocaleDateString(GuideLanguage.locale,{weekday:'short',day:'numeric',month:'short'})+'   '+time(p.start)));
      b.appendChild(make('span','one',p.title));
      const on=p.end>now;
-     b.appendChild(make('strong',on?'on':'',on?'Start over':'Replay'));
+     b.appendChild(make('strong',on?'on':'',t(on?'Start over':'Replay')));
      b.onclick=()=>replay(i);b.onfocus=()=>{selectedRecord=i;};
      shows.appendChild(b);
    });
@@ -173,7 +177,7 @@
      div.appendChild(make('span','',time(p.start)));
      div.appendChild(make('div','one',p.title));shows.appendChild(div);
    });
-   if(!shows.children.length)shows.textContent=current.locked?'This is a PIN-protected channel.':archiveLoading?'Loading schedule…':'No listings available.';
+   if(!shows.children.length)shows.textContent=t(current.locked?'This is a PIN-protected channel.':archiveLoading?'Loading schedule…':'No listings available.');
    shows.scrollTop=old;
    if(records.length)choose(selectedRecord<0?records.length-1:selectedRecord);
  }
@@ -210,6 +214,13 @@
    else if(k===13&&records.length&&document.activeElement!==$('close')){e.preventDefault();replay(selectedRecord);}
  }
  function jump(step){selected=Math.max(0,Math.min(list.length-1,selected+step));render(true);}
+ $('language').onclick=e=>{
+   if(player.active()||current||!$('updates').hidden)return;
+   if(e.target.lang===document.documentElement.lang)return;
+   GuideLanguage.toggle();clock();updates.badge();
+   $('state').textContent=t(statusText);messageText(errorText);
+   if(view==='guide')render(false);
+ };
  $('form').onsubmit=e=>{e.preventDefault();if(!busy&&stage==='login')connect();};
  $('retry').onclick=()=>{if(!busy)connect();};
  function signOut(){
@@ -225,6 +236,17 @@
   if(updates.key(k)){e.preventDefault();return;}
   if(player.active()){e.preventDefault();player.key(k,e.repeat);return;}
   if(current){scheduleKey(e,k,back);return;}
+  if(el===$('language')){
+    if(k===13||k===37||k===39){
+      e.preventDefault();
+      if(!e.repeat&&(k===13||(k===37?'en':'ro')!==document.documentElement.lang))el.click();
+    }else if(k===40||back){
+      e.preventDefault();
+      if(view==='guide')focus($('search'));
+      else focus(['account','retry','cancel'].map($).find(x=>x.offsetWidth>0)||el);
+    }
+    return;
+  }
   if(back){
     e.preventDefault();
     if(view==='guide'){
@@ -235,7 +257,7 @@
     return;
   }
   if(view==='welcome'){
-    const seq=['account','pass','login','retry','cancel'].map($).filter(x=>x.offsetWidth>0),i=seq.indexOf(el);
+    const seq=['language','account','pass','login','retry','cancel'].map($).filter(x=>x.offsetWidth>0),i=seq.indexOf(el);
     if(k===38||k===40||(k===13&&el===$('account'))){e.preventDefault();focus(seq[Math.max(0,Math.min(seq.length-1,i+(k===38?-1:1)))]);}
     return;
   }
@@ -245,7 +267,8 @@
   const toolbar=[$('search'),$('refresh'),$('updateButton'),$('out')];
   const i=toolbar.indexOf(el);
   if(i>=0){
-    if(k===40||(k===13&&!i)){e.preventDefault();render(true);}
+    if(k===38){e.preventDefault();focus($('language'));}
+    else if(k===40||(k===13&&!i)){e.preventDefault();render(true);}
     else if(k===37||k===39){if(i===0&&el.selectionStart!==el.value.length)return;e.preventDefault();focus(toolbar[Math.min(toolbar.length-1,Math.max(0,i+(k===37?-1:1)))]);}
   }else if([37,38,39,40,33,34,427,428].includes(k)){
     e.preventDefault();
