@@ -1,0 +1,14 @@
+{
+  "id": "uk.co.mihaipopa.app.dinboxguide",
+  "version": "1.0.0",
+  "vendor": "Mihai Popa",
+  "type": "web",
+  "main": "index.html",
+  "title": "Dinbox Guide",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "resolution": "1920x1080",
+  "bgColor": "#0a101a",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}

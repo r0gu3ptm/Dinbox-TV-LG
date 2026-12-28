@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; connect-src https:; media-src https: http://* blob:; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dinbox Guide</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="logos.js"></script><script defer src="session.js"></script><script defer src="api.js"></script>
+<script defer src="hls.min.js"></script><script defer src="continuous.js"></script>
+<script defer src="release.js"></script><script defer src="updates.js"></script>
+<script defer src="live.js"></script><script defer src="ui.js"></script>
+</head>
+<body>
+<header><img src="brand.png" alt="Dinbox"><span class="brand">TV guide</span><div id="health"><i></i><span id="state">Connecting</span></div><span id="date"></span><b id="clock"></b></header>
+<main id="welcome">
+  <section class="intro">
+    <p class="kicker">DINBOX TV &nbsp; / &nbsp; LG WEBOS</p>
+    <h1>Welcome back.</h1>
+    <p class="sub">Sign in to see your channels and TV guide.</p>
+    <form id="form" autocomplete="off">
+      <label for="account">Subscriber number</label>
+      <input id="account" inputmode="numeric" type="tel" maxlength="32" autocomplete="off" placeholder="Your number" required>
+      <label for="pass">Password</label>
+      <input id="pass" type="password" maxlength="128" autocomplete="off" placeholder="Your password" required>
+      <button id="login" type="submit">Sign in <span>→</span></button>
+    </form>
+    <div id="error" role="status"></div>
+    <button id="retry" hidden>Try again</button>
+    <button id="cancel" hidden>Cancel</button>
+  </section>
+  <aside id="art" aria-hidden="true"></aside>
+  <div id="privacy">This TV remembers your session until it expires or you sign out. Your password is never saved.</div>
+  <span class="version">DINBOX GUIDE &nbsp; · &nbsp; 1.0.0</span>
+</main>
+<main id="guide" hidden>
+  <div id="bar">
+    <div><h2>Your channels</h2><div id="counts"></div></div>
+    <input id="search" type="search" placeholder="Find a channel" autocomplete="off" maxlength="65">
+    <button id="refresh">Refresh</button><button id="updateButton">Updates</button><button id="out">Sign out</button>
+  </div>
+  <section id="grid">
+    <div class="row heads"><div>Channel</div><div>On now</div><div>Up next</div></div>
+    <div id="rows"></div>
+    <p id="empty" hidden></p>
+  </section>
+  <footer><span id="hint">↑ ↓ &nbsp; Channels &nbsp; &nbsp; ← → &nbsp; Page &nbsp; &nbsp; OK &nbsp; Watch live</span><button id="schedule"><i></i> Schedule &amp; archive</button><span id="page"></span></footer>
+</main>
+<section id="updates" role="dialog" aria-labelledby="updateTitle" hidden>
+  <div><div class="kicker">DINBOX GUIDE &nbsp; / &nbsp; LG WEBOS</div>
+  <h2 id="updateTitle"></h2><p id="updateInfo"></p><p id="releasePath"></p>
+  <button id="laterUpdate">Close</button><button id="skip" hidden>Skip this version</button></div>
+</section>
+<section id="detail" hidden><div id="panel"><div class="kicker">SCHEDULE &amp; ARCHIVE</div><h2 id="station"></h2>
+  <div id="archiveInfo" role="status"></div><div id="shows"></div><button id="close">← Back to guide</button>
+  <span id="browseHint">↑ ↓ &nbsp; Browse &nbsp; · &nbsp; ← → &nbsp; Day &nbsp; · &nbsp; OK &nbsp; Play</span></div></section>
+<section id="live" tabindex="-1" aria-label="Live TV" hidden>
+  <div id="picture"></div>
+  <div id="permission" role="dialog" aria-labelledby="httpTitle" hidden>
+    <div class="kicker">4K LIVE TV</div>
+    <h2 id="httpTitle">Try unencrypted playback?</h2>
+    <p>This channel didn’t start over HTTPS. Using HTTP can expose your temporary playback link and video to others on your network. Sign-in stays on HTTPS.</p>
+    <button id="declineHttp">Back to guide</button>
+    <button id="allowHttp">Allow HTTP for this channel</button>
+    <button id="consentHD" class="hdOption" hidden></button>
+  </div>
+  <div id="notice" role="status"><span id="message"></span><button id="again" hidden>Try again</button><button id="failedHD" class="hdOption" hidden></button></div>
+  <div id="overlay">
+    <button id="back">← TV guide</button>
+    <span id="quality" hidden></span>
+    <div id="strip">
+      <img id="liveLogo" alt="">
+      <div id="onAir"><div id="channelLine"><strong id="kind">LIVE</strong><span id="channelName"></span></div>
+        <div id="nowTitle" class="one"></div><div id="airTime"></div></div>
+      <div id="later"><div class="kicker">UP NEXT</div><div id="nextTitle" class="one"></div></div>
+    </div>
+    <div id="transport">
+      <button id="toggle">Pause</button><button id="begin">Start over</button>
+      <button id="earlier">−30s</button>
+      <div id="rail"><div id="progress"><div id="elapsed"></div></div>
+        <div id="marks"><span id="startMark"></span><b id="position"></b><span id="endMark"></span></div>
+      </div>
+      <button id="later30">+30s</button><button id="goLive">Go live</button>
+    </div>
+  </div>
+</section>
+</body></html>

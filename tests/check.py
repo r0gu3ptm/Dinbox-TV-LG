@@ -1,0 +1,148 @@
+"""Standalone UI test using synthetic subscriber and EPG fixtures only."""
+import pathlib, json, time, urllib.parse, subprocess
+from playwright.sync_api import sync_playwright
+root=pathlib.Path(__file__).resolve().parents[1]
+now=int(time.time())
+(root/'tools').mkdir(exist_ok=True)
+clip=root/'tools/sample.mp4'
+subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i','testsrc2=size=640x360:rate=20',
+    '-t','12','-an','-c:v','libx264','-preset','veryfast','-movflags','+faststart',str(clip)],check=True)
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=r'C:\Program Files\Google\Chrome\Application\chrome.exe',headless=True)
+    for isxml in [True,False]:
+        page=b.new_page(viewport={'width':1920,'height':1080},device_scale_factor=0.5)
+        errors=[]; requests=[]; recordings=[]
+        page.on('pageerror',lambda e: errors.append(str(e)[:120]))
+        testpw='fake_test_value'
+        def handler(route):
+            u=urllib.parse.urlsplit(route.request.url)
+            path=u.path.rstrip('/').split('/')[-1]
+            p=urllib.parse.parse_qs(u.query)
+            requests.append(path)
+            if path=='client.js':
+                txt="var s={'client_id':1,'api_key':'synthetic','api_url':'/api'};"
+            elif path=='login':
+                assert p['password']==[testpw]
+                txt='<response><error>0</error><authkey>tmp-key</authkey></response>' if isxml else '{"error":0,"authkey":"tmp-key"}'
+            elif u.path.endswith('/channel/list/'):
+                assert p['authkey']==['tmp-key']
+                channels=[dict(id=str(i),name='PRO TV HD' if i==1 else 'Digi 24 HD' if i==2 else 'TVR 1 HD' if i==3 else 'Test channel '+str(i),has_subscription=int(i!=355),is_hidden=int(i==356),is_parent_control=int(i==354)) for i in range(1,357)]
+                txt=json.dumps(dict(channels=channels)) if not isxml else '<response><channels>'+''.join('<channel>'+''.join('<%s>%s</%s>'%(k,v,k) for k,v in c.items())+'</channel>' for c in channels)+'</channels></response>'
+            elif u.path.endswith('/channel/list/programs/'):
+                assert route.request.method=='POST'
+                guide=[dict(id=i,programs=[dict(name='Morning edition',begin_time=now-400,end_time=now+1200),dict(name='Next show', begin_time=now+1200,end_time=now+2500)]) for i in range(1,357)]
+                txt=json.dumps(dict(channels=guide)) if not isxml else '<response><channels>'+''.join('<channel><id>'+str(c['id'])+'</id><programs>'+''.join('<program>'+''.join('<%s>%s</%s>'%(k,v,k) for k,v in x.items())+'</program>' for x in c['programs'])+'</programs></channel>' for c in guide)+'</channels></response>'
+            elif u.path.endswith('/program/list/'):
+                assert p['cid']!=['354']
+                assert int(p['time_to'][0])-int(p['time_from'][0])==7*86400
+                items=[dict(id=i,begin_time=now-400-i*1200,end_time=now-400-(i-1)*1200,
+                    name='Morning edition' if i==0 else 'Recorded show '+str(i),has_record=int(i!=4),
+                    channel_id=-1 if i!=5 else 999,has_subscription=int(i!=3),blocked=int(i==2)) for i in range(25)]
+                for x in items:x['id']+=100
+                txt=json.dumps(dict(programs=items)) if not isxml else '<response><programs>'+''.join('<program>'+''.join('<%s>%s</%s>'%(k,v,k) for k,v in x.items())+'</program>' for x in items)+'</programs></response>'
+            elif u.path.endswith('/program/url/'):
+                assert p['cid']==['2'] and p['redirect']==['0'] and p['authkey']==['tmp-key']
+                recordings.append(p)
+                uri='https://video.example.test/stream.mp4'
+                txt='<response><uri>'+uri+'</uri></response>' if isxml else json.dumps({'uri':uri})
+            elif path=='programs':txt='{"programs":[]}'
+            elif path=='url':
+                assert p['cid']==['2'] and p['redirect']==['0'] and p['authkey']==['tmp-key']
+                if requests.count('url')==1:txt='{"error":403}'
+                else:
+                    uri='http://video.example.test/stream.mp4'
+                    txt='<response><uri>'+uri+'</uri></response>' if isxml else json.dumps({'uri':uri})
+            else:txt='{"error":0}'
+            route.fulfill(body=txt,headers={'Access-Control-Allow-Origin':'*','Content-Type':'text/plain'})
+        page.route('https://api.github.com/**',lambda r:r.abort())
+        page.route('https://portal.dinbox.tv/**',handler)
+        page.route('https://video.example.test/stream.mp4',lambda r:r.fulfill(path=str(clip),content_type='video/mp4'))
+        page.goto((root/'app/index.html').as_uri())
+        page.wait_for_timeout(350)
+        if errors or not page.locator('#account').is_visible():raise ValueError((errors,page.locator('#error').text_content(),requests))
+        page.screenshot(path=str(root/'tools/welcome.png'),scale='device')
+        page.fill('#account','111');page.keyboard.press('Enter');page.keyboard.type(testpw);page.keyboard.press('Enter')
+        page.wait_for_timeout(570)
+        if not page.locator('#guide').is_visible():raise ValueError((page.locator('#error').text_content(),requests,errors))
+        assert page.locator('#counts').get_attribute('data-subscribed')=='354'
+        assert page.locator('#counts').get_attribute('data-epg')=='353',page.locator('#counts').inner_text()
+        page.screenshot(path=str(root/'tools/guide.png'),scale='device')
+        assert page.locator('.channel').count()==7
+        page.keyboard.press('ArrowRight')
+        assert page.locator('#page').inner_text().startswith('8 /')
+        page.keyboard.press('i')
+        assert page.locator('#detail').is_visible()
+        page.keyboard.press('Escape')
+        page.fill('#search','digi')
+        assert page.locator('.channel').count()==1
+        page.keyboard.press('ArrowDown')
+        assert 'Digi 24 HD' in page.locator(':focus').inner_text()
+        page.keyboard.press('Enter')
+        page.locator('#again').wait_for(timeout=4000)
+        assert '403' in page.locator('#message').inner_text()
+        page.keyboard.press('Enter')
+        def wait_video():
+            for _ in range(50):
+                page.wait_for_timeout(120)
+                if page.evaluate("document.querySelector('#stream')?.currentTime>0.4"): return
+            raise AssertionError(page.locator('#message').text_content())
+        wait_video()
+        assert page.locator('#stream').bounding_box()==dict(x=0,y=0,width=1920,height=1080)
+        assert page.locator('#channelName').inner_text().endswith('Digi 24 HD')
+        page.keyboard.press('Enter')
+        assert not page.locator('#overlay').is_visible()
+        page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:461}))")
+        assert page.locator('#stream').count()==0 and 'Digi 24 HD' in page.locator(':focus').inner_text()
+        page.locator('.channel').first.click()
+        wait_video()
+        def press(code):
+            page.evaluate("k=>document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:k,cancelable:true}))",code)
+        def wait_mode(mode):
+            page.locator('#live[data-mode="'+mode+'"]').wait_for(timeout=6000)
+        def seconds():return page.locator('#stream').evaluate('v=>v.currentTime')
+        press(19)
+        wait_mode('paused')
+        frozen=seconds()
+        page.wait_for_timeout(500)
+        assert seconds()==frozen and len(recordings)==1 and recordings[-1]['tv_pause']==['1']
+        held=int(recordings[0]['time'][0])
+        press(415)
+        wait_video()
+        assert page.locator('#live').get_attribute('data-source')=='archive'
+        assert len(recordings)==1 and abs(int(page.locator('#live').get_attribute('data-position'))-held)<3
+        page.keyboard.press('ArrowLeft')
+        page.wait_for_timeout(800)
+        wait_video()
+        assert abs(held-int(recordings[-1]['time'][0])-30)<3
+        page.screenshot(path=str(root/'tools/replay.png'),scale='device')
+        press(406);wait_video()
+        assert int(recordings[-1]['time'][0])==now-400
+        press(403);wait_video()
+        assert page.locator('#live').get_attribute('data-source')=='live'
+        page.click('#back')
+        press(404)
+        page.locator('button.record').last.wait_for(timeout=3000)
+        assert page.locator('.record').count()==21
+        page.keyboard.press('ArrowUp')
+        page.screenshot(path=str(root/'tools/archive.png'),scale='device')
+        page.keyboard.press('Enter')
+        wait_video()
+        assert recordings[-1]['pid']==['101'] and int(recordings[-1]['time'][0])==now-1600
+        press(19);wait_mode('paused');frozen=seconds()
+        page.wait_for_timeout(400);assert seconds()==frozen
+        press(415);wait_mode('playing');page.wait_for_timeout(600);assert seconds()>frozen
+        press(461)
+        print('OK archive entitlement, live pause, prepared resume, rewind, start over, go live, past replay, archive pause/resume')
+        previous=len(requests)
+        page.fill('#search','channel 354')
+        page.locator('.channel').first.click()
+        assert 'PIN' in page.locator('#shows').inner_text() and len(requests)==previous
+        page.keyboard.press('Escape')
+        print('OK full screen, playback, retry, Back, filter & focus restoration, PIN lock')
+        page.click('#out');page.wait_for_timeout(180)
+        assert not page.locator('#pass').input_value()
+        assert page.evaluate('Object.keys(localStorage).join()')=='guideDevice'
+        assert not errors,errors
+        print('OK', 'XML' if isxml else 'JSON','354 visible, 353 with EPG, remote controls, search, sign-out, storage')
+        page.close()
+    b.close()

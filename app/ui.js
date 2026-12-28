@@ -1,0 +1,261 @@
+'use strict';
+(function(){
+ const $=id=>document.getElementById(id), db=Dinbox.client();
+ const make=(tag,cls,text)=>{const x=document.createElement(tag);x.className=cls;if(text!=null)x.textContent=text;return x;};
+ const focus=x=>x.focus({preventScroll:true});
+ const n2=n=>('0'+n).slice(-2);
+ const time=t=>{let d=new Date(t*1000);return n2(d.getHours())+':'+n2(d.getMinutes());};
+ function clock(){
+  $('clock').textContent=time(db.now());
+  $('date').textContent=new Date(db.now()*1000).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+ }
+ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ function logo(title){
+  const key=normalize(title);
+  if(logos[key])return logos[key];
+  if(/\b(UHD|4K)\b/i.test(title))return '';
+  let k=normalize(title.replace(/\b(HD|SD)\b/gi,''));
+  k=({B1TV:'B1',ANTENA3CNN:'ANTENA3',VIASATEPICDRAMA:'EPICDRAMA',ATOMICTV:'ATOMIC'})[k]||k;
+  return logos[k]||logos[k+'HD'];
+ }
+ function artwork(){
+   ['AXN DIGI24HD TVR1HD HISTORYHD KISSTV','DISCOVERYHD HBOHD EUROSPORT1HD BBCWORLDNEWS HBO2HD','HBO3 PROTVHD ANIMALPLANETHD VIASATHISTORYHD MTVLIVEHD'].forEach((ids,i)=>{
+     const stack=make('div','stack');
+     ids.split(' ').forEach((id,j)=>{
+       const tile=make('div','tile'+(i===1&&j===2?' warm':(i+j)%3===1?' blue':''));
+       const im=make('img','');im.src='logos/'+logos[id];im.alt='';tile.appendChild(im);stack.appendChild(tile);
+     });$('art').appendChild(stack);
+   });
+ }
+ let channels=[],list=[],selected=0,view='welcome',epoch=0,busy=false,stage='',current=null,epgNote='',version=0;
+ let restoring=false,savePending=false,storageWarning=false;
+ const pageSize=7;
+ const updates=GuideUpdates();
+ const player=LiveTV({db,logo,time,returnToGuide(){
+   view='guide';$('guide').hidden=false;clock();render(true);
+ }});
+ function watch(c){
+   if(view!=='guide'||current||!c)return;
+   if(c.locked){open(c);return;}
+   view='live';$('guide').hidden=true;player.tune(c);
+ }
+ function state(text,ok){$('state').textContent=text;$('health').className=ok?'ready':'';}
+ function err(e){return e.display?e.message:'The request could not be completed';}
+ function waiting(text){busy=true;state(text,false);$('form').hidden=$('retry').hidden=true;$('cancel').hidden=false;$('error').textContent=text+'…';focus($('cancel'));}
+ function reset(){
+   if(!$('updates').hidden)updates.close();
+   player.close(true);
+   restoring=savePending=storageWarning=false;
+   epoch++;version++;db.clear();busy=false;view='welcome';stage='';list=[];channels=[];selected=0;current=null;epgNote='';
+   $('search').value=$('pass').value=$('account').value='';
+   $('detail').hidden=$('guide').hidden=$('cancel').hidden=$('retry').hidden=true;
+   $('rows').textContent=$('shows').textContent=$('error').textContent=$('station').textContent=$('counts').textContent='';
+   $('welcome').hidden=$('form').hidden=false;state('Signed out',false);focus($('account'));
+ }
+ async function connect(signedOut=false,message=''){
+   const run=++epoch;
+   const start=stage;
+   try{
+    if(!start){
+     stage='setup';waiting('Checking Dinbox');await db.setup();if(run!==epoch)return;
+     restoring=!signedOut&&await db.restore();
+     if(run!==epoch)return;
+     if(!restoring){
+       stage='login';busy=false;$('form').hidden=false;$('cancel').hidden=true;
+       $('error').textContent=message;state('Connected to Dinbox',true);focus($('account'));return;
+     }
+     stage='channels';
+    }
+    if(start==='login'){
+     const num=$('account').value.trim();if(!/^\d+$/.test(num)||!$('pass').value){$('error').textContent='Enter your subscriber number and password.';focus(!num?$('account'):$('pass'));return;}
+     waiting('Signing in');const req=db.login(num,$('pass').value);$('pass').value='';await req;
+     if(run!==epoch)return;$('account').value='';stage='channels';savePending=true;
+    }
+    waiting(restoring?'Restoring your session':'Signed in. Loading your channels');
+    const result=await db.load();if(run!==epoch)return;
+    if(!result.channels.length)throw {display:true,message:'Signed in. No visible subscribed channels out of '+result.returned+' returned.'};
+    if(savePending){
+      try{await db.remember();}catch(_){if(run===epoch)storageWarning=true;}
+      if(run!==epoch)return;
+      savePending=false;
+    }
+    restoring=false;
+    channels=result.channels;list=channels;selected=0;view='guide';busy=false;
+    $('welcome').hidden=true;$('guide').hidden=false;clock();render(true);refresh();updates.check();
+   }catch(e){
+    if(run!==epoch)return;
+    if(restoring&&(e.code||/HTTP (401|403)\b/.test(e.message))){
+      GuideSession.forget();reset();connect(true,'Dinbox declined the saved session. Please sign in again.');return;
+    }
+    busy=false;state(stage==='channels'?'Signed in':'Connection check',false);
+    $('error').textContent=err(e);$('pass').value='';
+    $('form').hidden=stage!=='login';$('cancel').hidden=stage==='login';$('retry').hidden=stage==='login';
+    if(stage==='setup')stage='';
+    focus(stage==='login'?$('pass'):$('retry'));
+   }
+ }
+ async function refresh(){
+   if(busy||view!=='guide')return;
+   const run=epoch;busy=true;epgNote='Loading EPG…';state('Loading TV guide',true);counts();
+   try{const n=await db.guide(channels);if(run!==epoch)return;epgNote=n?'':'No additional listings';}
+   catch(e){if(run!==epoch)return;epgNote=err(e);}
+   busy=false;state(storageWarning?'Session not saved':epgNote?'Partial guide':'Signed in',!epgNote&&!storageWarning);
+   render($('rows').contains(document.activeElement));if(current)card();
+ }
+ function counts(){
+   const now=db.now();let shown=0,total=0;
+   channels.forEach(c=>{const n=c.shows.filter(p=>p.end>now).length;if(n)shown++;total+=n;});
+   $('counts').textContent=channels.length+' subscribed  ·  '+shown+' with EPG  ·  '+total+' listings'+(epgNote?'  ·  '+epgNote:'');
+   $('counts').dataset.subscribed=channels.length;$('counts').dataset.epg=shown;$('counts').dataset.listings=total;
+ }
+ function cell(p,now,empty){
+   const div=make('div','show');div.appendChild(make('span','one',p?p.title:empty));
+   if(p){const tm=make('div','time',time(p.start)+' – '+time(p.end));
+     if(p.start<=now&&p.end>now){const track=make('span','track'),bar=make('b','');bar.style.width=((now-p.start)*100/(p.end-p.start))+'%';track.appendChild(bar);tm.appendChild(track);}
+     div.appendChild(tm);
+   }return div;
+ }
+ function render(move){
+   const now=db.now(),from=Math.floor(selected/pageSize)*pageSize;
+   $('rows').textContent='';$('empty').hidden=!!list.length;$('empty').textContent='No matching channels';
+   $('page').textContent=list.length?(selected+1)+' / '+list.length:'';
+   list.slice(from,from+pageSize).forEach((c,k)=>{
+     const row=make('button','row channel');row.dataset.idx=from+k;
+     const name=make('div','name'),badge=make('span','badge'),file=logo(c.name);
+     if(file){const im=make('img','');im.src='logos/'+file;im.alt='';badge.appendChild(im);}else badge.textContent=c.name.slice(0,2);
+     name.appendChild(make('small','',c.num));name.appendChild(badge);name.appendChild(make('span','one',c.name));row.appendChild(name);
+     const cur=c.shows.find(p=>p.start<=now&&p.end>now),next=c.shows.find(p=>p.start>now);
+     row.appendChild(cell(cur,now,c.locked?'PIN protected':'No listing'));row.appendChild(cell(next,now,'—'));
+     row.onfocus=()=>{selected=from+k;$('page').textContent=(selected+1)+' / '+list.length;};
+     row.onclick=()=>{selected=from+k;watch(c);};$('rows').appendChild(row);
+   });counts();
+   if(move)focus($('rows').children[selected-from]||$('search'));
+ }
+ let records=[],selectedRecord=-1,archiveMessage='',archiveLoading=false;
+ function choose(i){
+   if(!records.length)return;
+   selectedRecord=Math.min(records.length-1,Math.max(0,i));
+   const list=$('shows'),button=list.children[selectedRecord];
+   if(!button)return;
+   focus(button);
+   const y=button.getBoundingClientRect().top-list.getBoundingClientRect().top;
+   if(y<0||y+button.offsetHeight>list.clientHeight)list.scrollTop+=y-list.clientHeight/2+button.offsetHeight/2;
+ }
+ function replay(i){
+   const c=current,p=records[i];
+   if(!c||!p||c.locked)return;
+   close();view='live';$('guide').hidden=true;player.tune(c,p,p.start);
+ }
+ function dayJump(dir){
+   const day=p=>new Date(p.start*1000).toDateString();
+   const d=day(records[selectedRecord]);
+   let i=selectedRecord;
+   while(records[i+dir]&&day(records[i+dir])===d)i+=dir;
+   choose(i+dir);
+ }
+ function card(){
+   $('station').textContent=current.name;
+   const shows=$('shows'),now=db.now(),old=shows.scrollTop;
+   shows.textContent='';
+   $('archiveInfo').textContent=archiveLoading?'Checking Dinbox recordings…':
+     archiveMessage||records.length+' recordings   ·   Last 7 days   ·   Scroll up for earlier programmes';
+   records.forEach((p,i)=>{
+     const b=make('button','record'),day=new Date(p.start*1000);
+     b.appendChild(make('span','stamp',day.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'   '+time(p.start)));
+     b.appendChild(make('span','one',p.title));
+     const on=p.end>now;
+     b.appendChild(make('strong',on?'on':'',on?'Start over':'Replay'));
+     b.onclick=()=>replay(i);b.onfocus=()=>{selectedRecord=i;};
+     shows.appendChild(b);
+   });
+   current.shows.filter(p=>p.end>now&&!records.some(r=>r.start===p.start)).slice(0,9).forEach(p=>{
+     const div=make('div','program');
+     div.appendChild(make('span','',time(p.start)));
+     div.appendChild(make('div','one',p.title));shows.appendChild(div);
+   });
+   if(!shows.children.length)shows.textContent=current.locked?'This is a PIN-protected channel.':archiveLoading?'Loading schedule…':'No listings available.';
+   shows.scrollTop=old;
+   if(records.length)choose(selectedRecord<0?records.length-1:selectedRecord);
+ }
+ async function open(c){
+   if(current||view!=='guide')return;
+   current=c;const id=++version;
+   records=[];selectedRecord=-1;archiveMessage='';archiveLoading=!c.locked;
+   $('detail').hidden=false;$('guide').setAttribute('inert','');$('shows').scrollTop=0;
+   if(c.locked)archiveMessage='Archive unavailable';
+   card();focus($('close'));
+   if(c.locked)return;
+   if(!c.checked&&c.shows.length<6)db.detail(c).then(()=>{
+     if(version===id&&current===c){c.checked=true;card();counts();}
+   }).catch(()=>{});
+   try{
+     const items=await db.archive(c);
+     if(id!==version||current!==c)return;
+     records=items;
+     if(!items.length)archiveMessage='No recordings available for this channel.';
+   }catch(e){if(id!==version||current!==c)return;archiveMessage=err(e);}
+   archiveLoading=false;card();
+ }
+ function close(){
+   current=null;records=[];version++;$('detail').hidden=true;
+   $('guide').removeAttribute('inert');render(true);
+ }
+ function scheduleKey(e,k,back){
+   if(back){e.preventDefault();close();return;}
+   if(records.length&&[37,38,39,40,33,34,427,428].includes(k)){
+     e.preventDefault();
+     if(k===37||k===39)dayJump(k===37?-1:1);
+     else choose(selectedRecord+(k===38?-1:k===40?1:[33,427].includes(k)?-6:6));
+   }else if(!records.length&&(k===38||k===40)){e.preventDefault();$('shows').scrollTop+=k===38?-155:155;}
+   else if(k===13&&records.length&&document.activeElement!==$('close')){e.preventDefault();replay(selectedRecord);}
+ }
+ function jump(step){selected=Math.max(0,Math.min(list.length-1,selected+step));render(true);}
+ $('form').onsubmit=e=>{e.preventDefault();if(!busy&&stage==='login')connect();};
+ $('retry').onclick=()=>{if(!busy)connect();};
+ function signOut(){
+   const cleared=GuideSession.forget();reset();
+   connect(true,cleared?'':'Unable to clear storage. Please clear this app’s data on the TV.');
+ }
+ $('cancel').onclick=$('out').onclick=signOut;
+ $('refresh').onclick=()=>refresh();$('close').onclick=close;
+ $('schedule').onclick=()=>{if(list[selected])open(list[selected]);};
+ $('search').oninput=()=>{const q=normalize($('search').value);list=channels.filter(c=>normalize(c.name).includes(q)||String(c.num)===q);selected=0;render(false);};
+ document.addEventListener('keydown',e=>{
+  const k=e.keyCode,el=document.activeElement,back=k===461||k===27;
+  if(updates.key(k)){e.preventDefault();return;}
+  if(player.active()){e.preventDefault();player.key(k,e.repeat);return;}
+  if(current){scheduleKey(e,k,back);return;}
+  if(back){
+    e.preventDefault();
+    if(view==='guide'){
+     if($('search').value){$('search').value='';$('search').oninput();render(true);}
+     else if(el!==$('out'))focus($('out'));else if(window.PalmSystem)window.close();
+    }else if(busy||!$('retry').hidden){signOut();}
+    else if(window.PalmSystem)window.close();
+    return;
+  }
+  if(view==='welcome'){
+    const seq=['account','pass','login','retry','cancel'].map($).filter(x=>x.offsetWidth>0),i=seq.indexOf(el);
+    if(k===38||k===40||(k===13&&el===$('account'))){e.preventDefault();focus(seq[Math.max(0,Math.min(seq.length-1,i+(k===38?-1:1)))]);}
+    return;
+  }
+  if((k===404||k===457||k===73)&&el!==$('search')){
+    e.preventDefault();if(list[selected])open(list[selected]);return;
+  }
+  const toolbar=[$('search'),$('refresh'),$('updateButton'),$('out')];
+  const i=toolbar.indexOf(el);
+  if(i>=0){
+    if(k===40||(k===13&&!i)){e.preventDefault();render(true);}
+    else if(k===37||k===39){if(i===0&&el.selectionStart!==el.value.length)return;e.preventDefault();focus(toolbar[Math.min(toolbar.length-1,Math.max(0,i+(k===37?-1:1)))]);}
+  }else if([37,38,39,40,33,34,427,428].includes(k)){
+    e.preventDefault();
+    if(k===38&&selected===0)focus($('search'));
+    else jump(k===38?-1:k===40?1:[37,33,427].includes(k)?-pageSize:pageSize);
+  }
+ });
+ window.addEventListener('wheel',e=>{if(view==='guide'&&!current&&list.length&&$('updates').hidden)jump(e.deltaY>0?7:-7);});
+ setInterval(()=>{if(view==='guide'&&!document.hidden)updates.check();},600000);
+ window.addEventListener('pagehide',reset);
+ artwork();clock();setInterval(()=>{clock();if(view==='guide'&&!current)render($('rows').contains(document.activeElement));},30000);
+ reset();connect();
+})();
