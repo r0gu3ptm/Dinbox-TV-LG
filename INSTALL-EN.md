@@ -28,6 +28,12 @@ You need an LG **webOS** TV, a computer on the same home network, an LG Develope
 4. On the TV press **Home**, open **Dinbox Guide** and wait for **Connected to Dinbox**. Enter your Dinbox subscriber number and password on the TV. Select **Sign in**. A new installation can count toward your device limit.
 5. When the guide appears, highlight a channel and press **OK**. **Back** returns to the guide. **Down** pauses or resumes, **Left** rewinds 30 seconds and **Red** returns to live TV where supported. You can switch off **Key Server** after pairing. Keep **Dev Mode Status** on.
 
+**Switching channels during playback** (from version 1.2.1)
+
+Press **Green** for the previous channel or **Yellow** for the next, even when the controls are hidden. On Magic Remote, roll up for the next channel or down for the previous one. LG reserves the physical CH +/− keys for the TV.
+
+Changing channels starts live playback, clears the search text and keeps your category. It skips PIN-protected channels and wraps from the last channel to the first. In the guide, Green still opens the archive and Yellow opens categories.
+
 The TV remembers an encrypted session until it expires. Anyone using the TV can access the active session. **Sign out** removes it. Your password is never saved by the app.
 
 ## 4. Keep the app installed

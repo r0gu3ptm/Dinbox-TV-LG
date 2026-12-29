@@ -33,7 +33,21 @@
  const pageSize=7;
  const updates=GuideUpdates();
  const categories=GuideCategories(db,preserve=>filter(!preserve||$('rows').contains(document.activeElement),preserve));
- const player=LiveTV({db,logo,time,returnToGuide(){
+ function adjacentChannel(channel,step){
+   // Search locates a starting station. Zapping follows the active category.
+   const group=channels.filter(categories.includes);
+   const index=group.indexOf(channel);
+   // An HD alternative can be outside the current category.
+   const start=index>=0?index:(step>0?-1:0);
+   for(let i=1;i<=group.length;i++){
+     const next=(start+step*i+group.length)%group.length;
+     if(group[next]===channel||group[next].locked)continue;
+     $('search').value='';list=group;selected=next;
+     return group[next];
+   }
+   return null;
+ }
+ const player=LiveTV({db,logo,time,adjacentChannel,returnToGuide(){
    view='guide';$('guide').hidden=false;clock();render(true);
  }});
  function watch(c){
@@ -244,7 +258,10 @@
  document.addEventListener('keydown',e=>{
   const k=e.keyCode,el=document.activeElement,back=k===461||k===27;
   if(updates.key(k)){e.preventDefault();return;}
-  if(player.active()){e.preventDefault();player.key(k,e.repeat);return;}
+  if(player.active()){
+    e.preventDefault();
+    player.key(e.key==='ChannelUp'?427:e.key==='ChannelDown'?428:k,e.repeat);return;
+  }
   if(current){scheduleKey(e,k,back);return;}
   if(categories.key(k,e.repeat)){e.preventDefault();return;}
   if(view==='guide'&&k===405){e.preventDefault();if(!e.repeat)categories.open(channels);return;}

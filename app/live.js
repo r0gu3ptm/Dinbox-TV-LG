@@ -1,7 +1,7 @@
 'use strict';
 // Keep one decoder running across archive updates. All positions outside the media
 // element use broadcast timestamps, including selections made during a pause.
-window.LiveTV=function({db,logo,time,returnToGuide}){
+window.LiveTV=function({db,logo,time,adjacentChannel,returnToGuide}){
  const {t}=GuideLanguage;
  const $=id=>document.getElementById(id);
  const root=$('live'),overlay=$('overlay'),picture=$('picture');
@@ -320,6 +320,23 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
    else if(mode()==='playing'&&!overlay.hidden)overlay.hidden=true;
    else show();
  }
+ function zap(step){
+   if(!channel||permit||!adjacentChannel)return;
+   const next=adjacentChannel(channel,step);
+   if(next)tune(next);
+   else if(mode()==='playing'||mode()==='paused')toast('No other unlocked channel in this category.');
+ }
+ // webOS reserves CH +/- on LG remotes. Green and Yellow also work in 5-way mode.
+ let wheelAt=-Infinity;
+ root.addEventListener('wheel',e=>{
+   if(!e.deltaY||permit||!channel)return;
+   e.preventDefault();
+   const now=performance.now();
+   if(now-wheelAt<350)return;
+   wheelAt=now;zap(e.deltaY<0?1:-1);
+ },{passive:false});
+ $('prevChannel').onclick=()=>zap(-1);
+ $('nextChannel').onclick=()=>zap(1);
  function key(k,repeat){
    if(permit||mode()==='failed'){
      const option=$(permit?'consentHD':'failedHD');
@@ -339,6 +356,8 @@ window.LiveTV=function({db,logo,time,returnToGuide}){
    else if(k===37||k===412)jump(-30);
    else if(k===39||k===417)jump(30);
    else if(repeat)return;
+   else if(k===404||k===428||k===34)zap(-1);
+   else if(k===405||k===427||k===33)zap(1);
    else if(k===19||k===10252||k===32||k===40)toggle();
    else if(k===415){if(mode()==='blocked')play();else resume();}
    else if(k===403||k===38)tune(channel);

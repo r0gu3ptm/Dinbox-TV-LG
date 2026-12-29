@@ -51,7 +51,12 @@ footer{border-top:1px solid #334053;position:absolute;bottom:0;width:1748px;heig
 #stream{object-fit:contain;background:#000}
 #overlay{pointer-events:none;background:linear-gradient(180deg,#0009,transparent 18%,transparent 58%,#030711f5)}
 #back{position:absolute;top:55px;left:80px;height:65px;pointer-events:auto;background:#0b101ecf;font-size:26px}
-#back:hover,#again:hover{border-color:#ff844a}
+#zapping{position:absolute;top:55px;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;pointer-events:auto}
+#zapping button{height:65px;font-size:26px;background:#0b101ee8;display:flex;align-items:center}
+#zapping i{background:#55d5a5}
+#nextChannel{margin-left:16px}
+#nextChannel i{background:#ffd453}
+#back:hover,#again:hover,#zapping button:hover{border-color:#ff844a}
 #strip{display:flex;position:absolute;bottom:70px;left:85px;right:85px;align-items:center}
 #liveLogo{width:156px;height:110px;object-fit:contain;margin-right:37px}
 #onAir{flex:1;min-width:0}

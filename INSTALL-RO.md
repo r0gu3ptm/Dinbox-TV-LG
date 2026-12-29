@@ -28,6 +28,12 @@ Ai nevoie de un televizor LG cu **webOS**, un calculator conectat la aceeași re
 4. Pe televizor apasă **Home**, deschide **Dinbox Guide** și așteaptă mesajul **Conectat la Dinbox**. Introdu pe televizor numărul de abonat și parola Dinbox. Apasă **Autentificare**. O instalare nouă poate ocupa un loc în lista de dispozitive a abonamentului.
 5. Când apare ghidul TV, alege un canal și apasă **OK**. Cu **Back** revii la ghid. Săgeata **Jos** pune pauză sau reia redarea, săgeata **Stânga** derulează înapoi 30 de secunde, iar butonul **Roșu** te readuce la transmisia în direct, acolo unde funcția este disponibilă. După conectare poți opri **Key Server**. Lasă **Dev Mode Status** activat.
 
+**Schimbarea canalului în timpul redării** (din versiunea 1.2.1)
+
+Apasă **Verde** pentru canalul anterior sau **Galben** pentru următorul, chiar dacă butoanele de pe ecran sunt ascunse. Pe Magic Remote poți folosi rotița în sus pentru canalul următor sau în jos pentru cel anterior. LG rezervă tastele fizice CH +/− pentru televizor.
+
+Schimbarea canalului pornește transmisia în direct, șterge textul căutării și păstrează categoria selectată. Aplicația sare peste canalele cu PIN și continuă de la început după ultimul canal. În ghid, Verde deschide arhiva, iar Galben deschide categoriile.
+
 Televizorul păstrează sesiunea criptată până la expirare. Oricine folosește televizorul poate accesa sesiunea activă. Apasă **Deconectare** pentru a o șterge. Aplicația nu îți salvează parola.
 
 ## 4. Cum păstrezi aplicația instalată

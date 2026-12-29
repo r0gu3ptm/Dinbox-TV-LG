@@ -1,4 +1,4 @@
-# Dinbox Guide for LG webOS  ·  1.2.0
+# Dinbox Guide for LG webOS  ·  1.2.1
 
 **[Install in English](INSTALL-EN.md) · [Instalare în română](INSTALL-RO.md) · [Download the latest IPK](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest)**
 
@@ -24,7 +24,9 @@ Meniul folosește categoriile de programe Dinbox și include doar canalele din g
 
 The app checks this repository for stable releases when the guide opens and periodically while the guide is visible. Choose **Updates** to check manually. **Later** hides the reminder for this run. **Skip this version** hides that version’s reminder on this TV. The optional PC updater works independently and installs the latest stable version while the app is closed. Stop its watch mode to postpone installation. The TV sends no Dinbox details to GitHub.
 
-Version 1.2.0 was tested offline with simulated categories, accounts and recordings. Earlier builds were tested on an LG 43LQ60006LA running webOS 7.6. The guide loaded 354 subscribed channels and restored a valid session after a restart. Digi 24 HD played through multiple recording extensions. **4K playback remains unverified on a UHD TV.** On the Full HD test set both Eurosport 4K and Prima 4K timed out over HTTPS and HTTP. A separate HEVC decoder test played 1080p and failed at 2160p. [LG video specifications](https://webostv.developer.lge.com/develop/specifications/video-audio-220).
+Version 1.2.1 passed offline channel switching tests in English and Romanian with 354 simulated channels. Physical remote behaviour on the LG B4 still needs confirmation.
+
+Earlier builds were tested on an LG 43LQ60006LA running webOS 7.6. The guide loaded 354 subscribed channels and restored a valid session after a restart. Digi 24 HD played through multiple recording extensions. **4K playback remains unverified on a UHD TV.** On the Full HD test set both Eurosport 4K and Prima 4K timed out over HTTPS and HTTP. A separate HEVC decoder test played 1080p and failed at 2160p. [LG video specifications](https://webostv.developer.lge.com/develop/specifications/video-audio-220).
 
 ## Use the guide
 
@@ -36,6 +38,10 @@ Version 1.2.0 was tested offline with simulated categories, accounts and recordi
 6. **Refresh** requests four hours of EPG data. **Sign out** clears this app's local session.
 
 ## Watch live
+
+Press **Green** for the previous channel or **Yellow** for the next, even with the controls hidden. With Magic Remote, roll up for the next channel or down for the previous one. You can also click the coloured buttons on the player. [LG reserves the physical CH +/− keys](https://forum.webostv.developer.lge.com/t/cannot-press-channel-up-down-to-trigger-an-event/18008).
+
+Switching channels leaves pause or replay and starts live TV. It clears the search text, stays in the selected category, skips PIN-protected channels and wraps at either end. Back highlights your last selection in the guide.
 
 During playback the channel and programme overlay disappears after four seconds. Press OK or click the picture to toggle it. Back, Stop or the on-screen **TV guide** button releases the stream and returns to the selected row. Switching away from the app also stops playback. If startup fails, **Try again** requests a fresh link.
 
@@ -56,6 +62,7 @@ Highlight a channel and press **Green** or **Info**, or click **Schedule & archi
 | During playback | Remote | On screen |
 |---|---|---|
 | Show or hide controls | OK | Click the picture |
+| Previous / next channel | Green / Yellow | Previous channel / Next channel |
 | Pause or resume | Down, Pause or Play | Pause / Resume |
 | Rewind or advance 30 seconds | Left or Right | −30s / +30s |
 | Select a broadcast time | Hold Left or Right, then release | Click the timeline |

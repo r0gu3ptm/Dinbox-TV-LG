@@ -93,6 +93,8 @@ with sync_playwright() as pw:
     assert 'Aceeași emisiune' in p.inner_text('#consentHD')
     assert 'Eurosport 1 HD' in p.inner_text('#consentHD')
     assert p.evaluate('document.activeElement.id')=='declineHttp'
+    p.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:405}))")
+    assert p.is_visible('#permission') and p.evaluate('document.activeElement.id')=='declineHttp'
     p.keyboard.press('Enter')
     assert p.evaluate('sources')==['https://media.example.test/1.m3u8?play=test']
     select(1,'consent');p.keyboard.press('ArrowRight');p.keyboard.press('Enter')

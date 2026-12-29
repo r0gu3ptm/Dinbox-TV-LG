@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     for isxml in [True,False]:
         locale='en-GB' if isxml else 'ro-RO'
         page=b.new_page(viewport={'width':1920,'height':1080},device_scale_factor=0.5,locale=locale)
-        errors=[]; requests=[]; recordings=[]; category_calls=[]
+        errors=[]; requests=[]; recordings=[]; category_calls=[]; tuned=[]
         category_mode='normal'
         page.on('pageerror',lambda e: errors.append(str(e)[:120]))
         testpw='fake_test_value'
@@ -69,7 +69,9 @@ with sync_playwright() as pw:
                 txt='<response><uri>'+uri+'</uri></response>' if isxml else json.dumps({'uri':uri})
             elif path=='programs':txt='{"programs":[]}'
             elif path=='url':
-                assert p['cid']==['2'] and p['redirect']==['0'] and p['authkey']==['tmp-key']
+                assert p['redirect']==['0'] and p['authkey']==['tmp-key']
+                tuned.append(int(p['cid'][0]))
+                assert tuned[-1] in [1,2,3,353]
                 if requests.count('url')==1:txt='{"error":403}'
                 else:
                     uri='http://video.example.test/stream.mp4'
@@ -187,6 +189,10 @@ with sync_playwright() as pw:
         wait_video()
         assert page.locator('#stream').bounding_box()==dict(x=0,y=0,width=1920,height=1080)
         assert page.locator('#channelName').inner_text().endswith('Digi 24 HD')
+        assert tuned==[2,2]
+        yellow()
+        assert 'other unlocked' in page.inner_text('#message') if isxml else 'alt canal' in page.inner_text('#message')
+        assert tuned==[2,2]
         if not isxml:
             assert page.inner_text('#kind')=='ÎN DIRECT'
             assert page.inner_text('#toggle')=='Pauză'
@@ -247,6 +253,38 @@ with sync_playwright() as pw:
         assert 'PIN' in page.locator('#shows').inner_text() and len(requests)==previous
         page.keyboard.press('Escape')
         print('OK full screen, playback, retry, Back, filter & focus restoration, PIN lock')
+        page.fill('#search','digi')
+        page.locator('.channel').first.click();wait_video()
+        def playing(cid):
+            wait_mode('playing')
+            assert tuned[-1]==cid and page.locator('#stream').count()==1
+            assert page.is_hidden('#guide') and page.inner_text('#channelName').split()[0]==str(cid)
+            assert page.get_attribute('#live','data-source')=='live'
+        assert page.inner_text('#nextChannel')==('Next channel' if isxml else 'Canalul următor')
+        page.keyboard.press('Enter');assert page.is_hidden('#overlay')
+        press(404);playing(1)
+        press(428);playing(353)
+        press(427);playing(1)
+        page.click('#nextChannel');playing(2)
+        press(40);wait_mode('paused')
+        yellow();playing(3)
+        page.click('#prevChannel');playing(2)
+        press(406);wait_mode('playing')
+        assert page.get_attribute('#live','data-source')=='archive'
+        page.mouse.move(800,500);page.mouse.wheel(0,-100)
+        page.wait_for_function("document.querySelector('#channelName').textContent.includes('TVR 1 HD')")
+        playing(3)
+        press(461)
+        assert 'TVR 1 HD' in page.locator(':focus').inner_text() and not page.input_value('#search')
+        yellow();menu_ready();page.locator('#categoryList button').nth(3).click()
+        assert page.inner_text('#categoryLabel')=='HD'
+        page.locator('.channel').last.click();playing(3)
+        yellow();playing(1)
+        page.evaluate("""[405,405,404].forEach(keyCode=>document.dispatchEvent(new KeyboardEvent('keydown',{keyCode})))""")
+        playing(2);page.wait_for_timeout(350);playing(2)
+        press(461)
+        assert page.inner_text('#page')=='2 / 3' and 'Digi 24 HD' in page.locator(':focus').inner_text()
+        print('OK zapping, wrap, locked channels, hidden overlay, paused/replay to live, rapid keys, category and guide focus')
         page.click('#out');page.wait_for_timeout(180)
         assert page.is_hidden('#categoryPanel') and not page.inner_text('#categoryList')
         assert not page.locator('#pass').input_value()
