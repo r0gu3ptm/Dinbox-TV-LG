@@ -10,7 +10,7 @@
 <script defer src="logos.js"></script><script defer src="session.js"></script><script defer src="api.js"></script>
 <script defer src="hls.min.js"></script><script defer src="continuous.js"></script>
 <script defer src="release.js"></script><script defer src="updates.js"></script>
-<script defer src="live.js"></script><script defer src="ui.js"></script>
+<script defer src="live.js"></script><script defer src="categories.js"></script><script defer src="ui.js"></script>
 </head>
 <body>
 <header><img src="brand.png" alt="Dinbox"><span class="brand" data-i18n>TV guide</span>
@@ -34,11 +34,12 @@
   </section>
   <aside id="art" aria-hidden="true"></aside>
   <div id="privacy" data-i18n>This TV remembers your session until it expires or you sign out. Your password is never saved.</div>
-  <span class="version">DINBOX GUIDE &nbsp; · &nbsp; 1.1.0</span>
+  <span class="version">DINBOX GUIDE &nbsp; · &nbsp; 1.2.0</span>
 </main>
 <main id="guide" hidden>
   <div id="bar">
     <div><h2 data-i18n>Your channels</h2><div id="counts"></div></div>
+    <button id="categories" aria-controls="categoryPanel" aria-expanded="false" aria-haspopup="dialog"><i></i><span id="categoryLabel" class="one"></span><b></b></button>
     <input id="search" type="search" placeholder="Find a channel" autocomplete="off" maxlength="65">
     <button id="refresh" data-i18n>Refresh</button><button id="updateButton">Updates</button><button id="out" data-i18n>Sign out</button>
   </div>
@@ -49,6 +50,14 @@
   </section>
   <footer><span id="hint" data-i18n>↑ ↓   Channels     ← →   Page     OK   Watch live</span><button id="schedule"><i></i><span data-i18n>Schedule &amp; archive</span></button><span id="page"></span></footer>
 </main>
+<section id="categoryPanel" role="dialog" aria-modal="true" aria-labelledby="categoryTitle" hidden>
+  <div class="categorySheet">
+    <button id="categoryBack" data-i18n>← Back to guide</button>
+    <h2 id="categoryTitle" data-i18n>Categories</h2>
+    <div id="categoryStatus" role="status"></div>
+    <div id="categoryList"></div>
+  </div>
+</section>
 <section id="updates" role="dialog" aria-labelledby="updateTitle" hidden>
   <div><div class="kicker">DINBOX GUIDE &nbsp; / &nbsp; LG WEBOS</div>
   <h2 id="updateTitle"></h2><p id="updateInfo"></p><p id="releasePath"></p>

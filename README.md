@@ -1,4 +1,4 @@
-# Dinbox Guide for LG webOS  ·  1.1.0
+# Dinbox Guide for LG webOS  ·  1.2.0
 
 **[Install in English](INSTALL-EN.md) · [Instalare în română](INSTALL-RO.md) · [Download the latest IPK](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest)**
 
@@ -10,11 +10,21 @@ Choose **English** or **Română** at the top of sign-in or the guide. Press **U
 
 Alege **English** sau **Română** în partea de sus a ecranului de autentificare sau a ghidului TV. Apasă **Sus** din câmpul pentru numărul de abonat sau din cel de căutare, apoi **Stânga** pentru engleză sau **Dreapta** pentru română. Cu **OK** schimbi limba, iar cu **Jos** revii la ecranul anterior. Televizorul păstrează limba aleasă și după repornire sau deconectare. Denumirile canalelor, titlurile emisiunilor și sunetul provin de la Dinbox.
 
+## Categories / Categorii
+
+**Channel categories.** In the guide, press the **yellow** button or choose **Categories** beside search. From the first channel, press **Up**, then **Left** and **OK**. Use **Up/Down** to browse and **OK** to select. Search works within the selected category. **Back** closes the menu without changing the filter. In the guide, **Back** clears search first and then the category. Choose **All channels** to clear both at once.
+
+**Categorii de canale.** În ghid, apasă butonul **galben** sau alege **Categorii** lângă căutare. De la primul canal, apasă **Sus**, apoi **Stânga** și **OK**. Navighează cu **Sus/Jos** și alege categoria cu **OK**. Căutarea se limitează la categoria aleasă. **Înapoi** închide meniul fără să schimbe filtrul. În ghid, **Înapoi** șterge întâi căutarea și apoi categoria. Alege **Toate canalele** pentru a elimina ambele filtre dintr-o dată.
+
+The menu uses Dinbox programme categories and shows only channels in your guide. A channel can be in several groups. **Refresh** reloads the active group and guide. Categories are cached only for this session. If a group fails to load, use **Try again** or **All channels**. Once all groups load, the app can place 21 known missing stations in existing groups, matching the service ID and name. A Dinbox assignment in any group takes priority.
+
+Meniul folosește categoriile de programe Dinbox și include doar canalele din ghidul tău. Un canal poate apărea în mai multe categorii. **Reîncarcă** actualizează categoria activă și ghidul. Aplicația păstrează categoriile doar pe durata sesiunii. Dacă o categorie nu se încarcă, alege **Încearcă din nou** sau **Toate canalele**. După încărcarea tuturor categoriilor, aplicația poate încadra 21 de posturi cunoscute care lipsesc, pe baza identificatorului și a numelui. Încadrarea făcută de Dinbox are prioritate.
+
 ## Updates and compatibility
 
 The app checks this repository for stable releases when the guide opens and periodically while the guide is visible. Choose **Updates** to check manually. **Later** hides the reminder for this run. **Skip this version** hides that version’s reminder on this TV. The optional PC updater works independently and installs the latest stable version while the app is closed. Stop its watch mode to postpone installation. The TV sends no Dinbox details to GitHub.
 
-Version 1.1.0 was tested offline with simulated accounts and recordings. Earlier builds were tested on an LG 43LQ60006LA running webOS 7.6. The guide loaded 354 subscribed channels and restored a valid session after a restart. Digi 24 HD played through multiple recording extensions. **4K playback remains unverified on a UHD TV.** On the Full HD test set both Eurosport 4K and Prima 4K timed out over HTTPS and HTTP. A separate HEVC decoder test played 1080p and failed at 2160p. [LG video specifications](https://webostv.developer.lge.com/develop/specifications/video-audio-220).
+Version 1.2.0 was tested offline with simulated categories, accounts and recordings. Earlier builds were tested on an LG 43LQ60006LA running webOS 7.6. The guide loaded 354 subscribed channels and restored a valid session after a restart. Digi 24 HD played through multiple recording extensions. **4K playback remains unverified on a UHD TV.** On the Full HD test set both Eurosport 4K and Prima 4K timed out over HTTPS and HTTP. A separate HEVC decoder test played 1080p and failed at 2160p. [LG video specifications](https://webostv.developer.lge.com/develop/specifications/video-audio-220).
 
 ## Use the guide
 

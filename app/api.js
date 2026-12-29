@@ -165,6 +165,32 @@ window.Dinbox = (function () {
       available=new Set(result.channels.filter(c=>!c.locked));
       return result;
     }
+    // The TV menu is an overlapping set of programme groups. The single
+    // category_id in channel/list belongs to a different catalogue.
+    async function categories(){
+      const r=await api('Categories','program/category/list');
+      const groups=new Map();
+      const items=rows(r,'categories');
+      if(!items.length&&r.nodeType)items.push(...r.getElementsByTagName('item'));
+      for(const row of items){
+        const id=field(row,'id'),name=plain(field(row,'name'));
+        if(/^[1-9]\d*$/.test(id)&&name&&!groups.has(id))groups.set(id,{id,name});
+      }
+      return Array.from(groups.values());
+    }
+    async function members(id){
+      const r=await api('Categories','program/category/channel/list',{category_id:id});
+      const key=['programs','channels'].find(k=>r.nodeType?
+        Array.from(r.children).some(x=>x.localName===k):r[k]&&typeof r[k]==='object');
+      if(!key)throw fault('Categories','Unexpected response from Dinbox');
+      const result=new Set();
+      for(const row of rows(r,key)){
+        const cid=field(row,'id');
+        if(!/^[1-9]\d*$/.test(cid))throw fault('Categories','Unexpected response from Dinbox');
+        if(!yes(field(row,'is_hidden')))result.add(cid);
+      }
+      return result;
+    }
     function matchingHD(c){
       if(!available.has(c)||c.locked)return null;
       const brand=/^Eurosport\s*4K$/i.test(c.name)?/^Eurosport\s*\d*\s*HD$/i:
@@ -241,7 +267,7 @@ window.Dinbox = (function () {
       const r=await api('Programme','channel/programs',{cid:c.id,limit:8});
       rows(r,'programs').forEach(p=>add(c,listing(p,'program_')||listing(p,'')));
     }
-    return {setup,login,restore,remember,load,guide,detail,live,archive,recording,matchingHD,clear,now};
+    return {setup,login,restore,remember,load,categories,members,guide,detail,live,archive,recording,matchingHD,clear,now};
   }
   return {client};
 })();

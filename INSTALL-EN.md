@@ -6,6 +6,8 @@ You need an LG **webOS** TV, a computer on the same home network, an LG Develope
 
 **Choose the language in Dinbox Guide.** On the sign-in screen or in the guide, point to **English** or **Română** at the top and click. With the remote, press **Up** from the subscriber number or search field. Press **Left** for English, **Right** for Romanian, then **Down** to return. From the first channel, press **Up** twice to reach the language selector. Your choice is saved on this TV. The original programme titles and audio stay the same.
 
+**Channel categories.** In the guide, press the **yellow** button or choose **Categories** beside search. From the first channel, press **Up**, then **Left** and **OK**. Use **Up/Down** to browse and **OK** to select. Search works within the selected category. **Back** closes the menu without changing the filter. In the guide, **Back** clears search first and then the category. Choose **All channels** to clear both at once.
+
 ## 1. Download two files on the computer
 
 1. Open the [Dinbox Guide release](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest). Under **Assets**, click the file ending in **.ipk**. Save it in Downloads and leave it unopened. The ZIP files are optional.

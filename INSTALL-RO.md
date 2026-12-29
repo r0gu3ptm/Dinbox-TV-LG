@@ -6,6 +6,8 @@ Ai nevoie de un televizor LG cu **webOS**, un calculator conectat la aceeași re
 
 **Cum alegi limba în Dinbox Guide.** Pe ecranul de autentificare sau în ghid, selectează **English** sau **Română** în partea de sus. Cu telecomanda, apasă **Sus** din câmpul pentru numărul de abonat sau din cel de căutare. Apasă **Dreapta** pentru română sau **Stânga** pentru engleză, apoi **Jos** pentru a reveni. Dacă ești pe primul canal, apasă **Sus** de două ori pentru a ajunge la selectorul de limbă. Televizorul păstrează alegerea ta. Titlurile emisiunilor și sunetul rămân cele oferite de Dinbox.
 
+**Categorii de canale.** În ghid, apasă butonul **galben** sau alege **Categorii** lângă căutare. De la primul canal, apasă **Sus**, apoi **Stânga** și **OK**. Navighează cu **Sus/Jos** și alege categoria cu **OK**. Căutarea se limitează la categoria aleasă. **Înapoi** închide meniul fără să schimbe filtrul. În ghid, **Înapoi** șterge întâi căutarea și apoi categoria. Alege **Toate canalele** pentru a elimina ambele filtre dintr-o dată.
+
 ## 1. Descarcă două fișiere pe calculator
 
 1. Deschide [ultima versiune Dinbox Guide](https://github.com/r0gu3ptm/Dinbox-TV-LG/releases/latest). În secțiunea **Assets**, apasă pe fișierul care se termină în **.ipk**. Salvează-l în **Descărcări**. Nu trebuie să-l deschizi. Arhivele ZIP sunt opționale.

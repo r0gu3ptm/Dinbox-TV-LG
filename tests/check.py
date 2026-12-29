@@ -12,7 +12,8 @@ with sync_playwright() as pw:
     for isxml in [True,False]:
         locale='en-GB' if isxml else 'ro-RO'
         page=b.new_page(viewport={'width':1920,'height':1080},device_scale_factor=0.5,locale=locale)
-        errors=[]; requests=[]; recordings=[]
+        errors=[]; requests=[]; recordings=[]; category_calls=[]
+        category_mode='normal'
         page.on('pageerror',lambda e: errors.append(str(e)[:120]))
         testpw='fake_test_value'
         def handler(route):
@@ -25,9 +26,29 @@ with sync_playwright() as pw:
             elif path=='login':
                 assert p['password']==[testpw]
                 txt='<response><error>0</error><authkey>tmp-key</authkey></response>' if isxml else '{"error":0,"authkey":"tmp-key"}'
+            elif u.path.endswith('/program/category/list/'):
+                assert p['authkey']==['tmp-key']
+                groups=[(-1,'All'),(7,'Știri'),(7,'Duplicate'),(8,'Filme și seriale'),(9,'HD'),(10,'Empty')]
+                groups.extend((n,'Group '+str(n)) for n in range(11,24))
+                if category_mode=='offline':
+                    txt='{"error":5}'
+                elif isxml:
+                    txt='<response><categories>'+''.join('<item><id>%d</id><name>%s</name></item>'%g for g in groups)+'</categories></response>'
+                else:txt=json.dumps(dict(categories=[dict(id=k,name=v) for k,v in groups]))
+            elif u.path.endswith('/program/category/channel/list/'):
+                k=int(p['category_id'][0]);category_calls.append(k)
+                assert p['authkey']==['tmp-key'] and k>0
+                ids={7:[2,2,355,356,999],8:[1],9:[1,2,3],10:[]}.get(k,[k])
+                if category_mode=='corrected' and k==9:ids=ids+[86]
+                if category_mode=='partial' and k==9:txt='{"error":5}'
+                elif isxml:txt='<response><programs>'+''.join('<item><id>%d</id></item>'%n for n in ids)+'</programs></response>'
+                else:txt=json.dumps(dict(programs=[dict(id=n) for n in ids]))
             elif u.path.endswith('/channel/list/'):
                 assert p['authkey']==['tmp-key']
                 channels=[dict(id=str(i),name='PRO TV HD' if i==1 else 'Digi 24 HD' if i==2 else 'TVR 1 HD' if i==3 else 'Test channel '+str(i),has_subscription=int(i!=355),is_hidden=int(i==356),is_parent_control=int(i==354)) for i in range(1,357)]
+                channels[85]['name']='AMC'
+                channels[86]['name']='Renamed AXN'
+                channels[94].update(name='Cinemaraton',is_parent_control=1)
                 txt=json.dumps(dict(channels=channels)) if not isxml else '<response><channels>'+''.join('<channel>'+''.join('<%s>%s</%s>'%(k,v,k) for k,v in c.items())+'</channel>' for c in channels)+'</channels></response>'
             elif u.path.endswith('/channel/list/programs/'):
                 assert route.request.method=='POST'
@@ -80,7 +101,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(570)
         if not page.locator('#guide').is_visible():raise ValueError((page.locator('#error').text_content(),requests,errors))
         assert page.locator('#counts').get_attribute('data-subscribed')=='354'
-        assert page.locator('#counts').get_attribute('data-epg')=='353',page.locator('#counts').inner_text()
+        assert page.locator('#counts').get_attribute('data-epg')=='352',page.locator('#counts').inner_text()
         if not isxml:
             assert '354 de canale' in page.inner_text('#counts')
             assert page.inner_text('#refresh')=='Reîncarcă'
@@ -93,12 +114,57 @@ with sync_playwright() as pw:
             page.keyboard.press('Enter');page.keyboard.press('ArrowDown');page.keyboard.press('ArrowDown')
             assert 'PRO TV HD' in page.locator(':focus').inner_text()
         page.screenshot(path=str(root/'tools/guide.png'),scale='device')
+        def yellow():
+            page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:405,cancelable:true}))")
+        def menu_ready():
+            page.wait_for_selector('#categoryList button:nth-child(3)',timeout=5000)
+        assert not category_calls
+        page.keyboard.press('ArrowUp');page.keyboard.press('ArrowLeft')
+        assert page.evaluate('document.activeElement.id')=='categories'
+        page.keyboard.press('Enter');menu_ready()
+        assert page.locator('#categoryList button').count()==17
+        assert sorted(category_calls)==list(range(7,24))
+        assert page.locator('#categoryList small').all_text_contents()[:4]==['354','1','2','3']
+        assert page.inner_text('#categoryTitle')==('Categories' if isxml else 'Categorii')
+        page.keyboard.press('ArrowDown')
+        page.screenshot(path=str(root/'tools'/('categories-'+locale+'.png')),scale='device')
+        page.keyboard.press('Enter')
+        assert page.inner_text('#categoryLabel')=='Știri' and page.inner_text('#page')=='1 / 1'
+        assert 'Digi 24 HD' in page.locator(':focus').inner_text()
+        page.fill('#search','PRO');assert page.is_visible('#empty')
+        page.keyboard.press('Escape');assert page.inner_text('#page')=='1 / 1'
+        yellow();menu_ready();page.keyboard.press('PageDown');page.keyboard.press('PageDown')
+        assert page.locator('#categoryList').evaluate('el=>el.scrollTop>0')
+        page.keyboard.press('Escape')
+        assert page.inner_text('#page')=='1 / 1' and len(category_calls)==17
+        page.keyboard.press('Escape')
+        assert page.inner_text('#page')=='1 / 354'
+        yellow();menu_ready();page.locator('#categoryList button').nth(2).click()
+        assert page.inner_text('#page')=='1 / 2'
+        category_mode='corrected';page.click('#refresh')
+        page.locator('#page').filter(has_text='1 / 1').wait_for(timeout=5000)
+        assert 'AMC' not in page.inner_text('#rows')
+        page.keyboard.press('Escape')
+        for category_mode in ['corrected','partial','offline','normal']:
+            page.click('#refresh');page.click('#categories')
+            if category_mode=='offline':
+                page.wait_for_selector('#categoryList button:nth-child(2)')
+                assert page.locator('#categoryList button').count()==2
+                category_mode='normal';page.locator('#categoryList button').last.click()
+            menu_ready()
+            counts=page.locator('#categoryList small').all_text_contents()
+            assert counts[2]==('2' if category_mode=='normal' else '1')
+            if category_mode=='corrected':assert counts[3]=='4'
+            if category_mode=='partial':assert page.locator('#categoryList button:not([aria-pressed])').count()==1
+            page.locator('#categoryList button').first.click()
+        print('OK categories, subscription, overlap, filters, failure, retry, portal corrections and Back')
         assert page.locator('.channel').count()==7
         page.keyboard.press('ArrowRight')
         assert page.locator('#page').inner_text().startswith('8 /')
         page.keyboard.press('i')
         assert page.locator('#detail').is_visible()
         page.keyboard.press('Escape')
+        yellow();menu_ready();page.locator('#categoryList button').nth(1).click()
         page.fill('#search','digi')
         if not isxml:
             page.click('#language [lang=en]');page.click('#language [lang=ro]');page.click('#language [lang=ro]')
@@ -174,16 +240,19 @@ with sync_playwright() as pw:
         press(461)
         print('OK archive entitlement, live pause, prepared resume, rewind, start over, go live, past replay, archive pause/resume')
         previous=len(requests)
+        assert page.inner_text('#categoryLabel')=='Știri'
+        yellow();menu_ready();page.locator('#categoryList button').first.click()
         page.fill('#search','channel 354')
         page.locator('.channel').first.click()
         assert 'PIN' in page.locator('#shows').inner_text() and len(requests)==previous
         page.keyboard.press('Escape')
         print('OK full screen, playback, retry, Back, filter & focus restoration, PIN lock')
         page.click('#out');page.wait_for_timeout(180)
+        assert page.is_hidden('#categoryPanel') and not page.inner_text('#categoryList')
         assert not page.locator('#pass').input_value()
         assert set(page.evaluate('Object.keys(localStorage)'))==({'guideDevice'} if isxml else {'guideDevice','guideLanguage'})
         if not isxml:assert page.inner_text('h1')=='Bine ai revenit!'
         assert not errors,errors
-        print('OK', 'XML' if isxml else 'JSON','354 visible, 353 with EPG, remote controls, search, sign-out, storage')
+        print('OK', 'XML' if isxml else 'JSON','354 visible, 352 with EPG, remote controls, search, sign-out, storage')
         page.close()
     b.close()

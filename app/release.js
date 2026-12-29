@@ -1,7 +1,7 @@
 'use strict';
 // Shared by the TV notifier and the paired-computer installer.
 (function(root){
- const repo='r0gu3ptm/Dinbox-TV-LG',id='uk.co.mihaipopa.app.dinboxguide',version='1.1.0';
+ const repo='r0gu3ptm/Dinbox-TV-LG',id='uk.co.mihaipopa.app.dinboxguide',version='1.2.0';
  const valid=v=>typeof v==='string'&&/^(?:0|[1-9]\d{0,3})(?:\.(?:0|[1-9]\d{0,3})){2}$/.test(v);
  function newer(a,b){
    if(!valid(a)||!valid(b))return false;

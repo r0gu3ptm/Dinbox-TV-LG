@@ -113,3 +113,23 @@ html[lang=en] #language [lang=en],html[lang=ro] #language [lang=ro]{background:#
 #permission:lang(ro) button{padding:0 20px}
 .record:lang(ro){grid-template-columns:255px minmax(0,1fr) 178px}
 .record:lang(ro) strong{white-space:nowrap}
+#bar #categories{height:63px;width:285px;padding:0 18px;display:flex;align-items:center;font-size:25px}
+#categories i{background:#ffd453;flex-shrink:0}
+#categories b{margin-left:auto;width:12px;height:12px;border-right:3px solid;border-bottom:3px solid;transform:translateY(-3px) rotate(45deg);flex-shrink:0}
+#categoryLabel{margin-right:16px}
+#bar #search{margin-left:18px}
+#categories.filtered{color:#ffaf87;border-color:#ff8756}
+#categoryPanel{position:fixed;inset:0;background:#020811ba;z-index:11}
+.categorySheet{height:100%;width:670px;background:#101c2c;border-right:2px solid #34445b;padding:58px 44px 50px 72px;box-shadow:18px 0 60px #0006;display:flex;flex-direction:column}
+#categoryBack{align-self:flex-start;height:54px;min-height:54px;font-size:24px;padding:0 19px;margin:0 0 34px 9px}
+#categoryTitle{margin:0 0 10px 9px}
+#categoryStatus{font-size:24px;color:#bfcee2;margin:0 0 24px 9px;line-height:1.25}
+#categoryList{overflow-y:auto;min-height:0;padding:8px;scrollbar-width:thin}
+#categoryList::-webkit-scrollbar{width:6px}
+#categoryList::-webkit-scrollbar-thumb{background:#52627a;border-radius:6px}
+#categoryList button{display:flex;align-items:center;width:100%;margin:0 0 10px;height:76px;background:#19283c;border-color:transparent;font-size:28px}
+#categoryList small{margin-left:auto;padding-left:15px;font-size:25px;font-weight:400;color:#bbcee6}
+#categoryList button[aria-pressed=true]{background:#402a29;color:#ffb18b;border-color:#db754a}
+#categoryList button[aria-pressed=true]:before{content:"✓";margin-right:16px}
+#categoryList button:hover,#categoryList button:focus{background:#30415c;color:white;border-color:white}
+#categoryList button:focus{box-shadow:0 0 0 4px #ff7136}
